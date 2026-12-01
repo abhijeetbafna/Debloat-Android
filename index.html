@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DebloatOS — Zero-Install Android Debloater</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/@vectopus/atlas-icons/style.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="min-h-screen bg-[#E9ECEF] text-zinc-900 antialiased p-3 sm:p-6">
+  <div class="max-w-[1320px] mx-auto bg-[#F6F7F9] rounded-[28px] border border-white shadow-[0_24px_60px_rgba(15,23,42,0.08)] p-4 sm:p-7 flex flex-col gap-6">
+
+    <!-- Top Navigation Bar -->
+    <header class="flex flex-wrap items-center justify-between gap-4">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-[#F95B24] text-white grid place-items-center shadow-sm shadow-orange-500/30">
+          <i class="at-mobile-portrait text-xl"></i>
+        </div>
+        <div>
+          <span class="font-display font-bold text-lg tracking-tight text-zinc-900">DebloatOS</span>
+          <span class="block text-[11px] font-medium text-zinc-400 -mt-0.5">Zero-Install WebUSB</span>
+        </div>
+      </div>
+
+      <!-- Center Floating Pill Nav -->
+      <nav class="bg-white rounded-full p-1.5 shadow-sm border border-zinc-200/70 flex items-center gap-1" role="tablist">
+        <button class="nav-pill active" data-tab="installed" role="tab">
+          <i class="at-home"></i>
+          <span>Dashboard</span>
+          <span id="badge-installed" class="pill-count">0</span>
+        </button>
+        <button class="nav-pill" data-tab="restorable" role="tab" title="Removed (Rollback)">
+          <i class="at-rotate-arrow-right"></i>
+          <span>Rollback</span>
+          <span id="badge-restorable" class="pill-count">0</span>
+        </button>
+        <button class="nav-pill" data-tab="all" role="tab" title="All Device Packages">
+          <i class="at-folders"></i>
+          <span>All Apps</span>
+          <span id="badge-all" class="pill-count">0</span>
+        </button>
+        <button id="btn-toggle-console" class="nav-pill" type="button" title="Toggle ADB Console">
+          <i class="at-coding"></i>
+          <span>Console</span>
+        </button>
+      </nav>
+
+      <!-- Right Utility & Connect Controls -->
+      <div class="flex items-center gap-2">
+        <button id="btn-guide" class="icon-circle-btn" type="button" title="USB Debugging Setup Guide">
+          <i class="at-info-circle"></i>
+        </button>
+        <button id="btn-export-json" class="icon-circle-btn" type="button" disabled title="Export JSON Preset">
+          <i class="at-arrow-down-to-bracket"></i>
+        </button>
+        <button id="btn-import-json" class="icon-circle-btn" type="button" disabled title="Import JSON Preset">
+          <i class="at-arrow-up-from-square"></i>
+        </button>
+        <input id="input-import-json" type="file" accept="application/json,.json" class="hidden" />
+
+        <button id="btn-demo" class="px-4 py-2 rounded-full bg-white border border-zinc-200/80 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 shadow-sm transition cursor-pointer" type="button">
+          Try Demo
+        </button>
+        <button id="btn-connect" class="px-4 py-2 rounded-full bg-[#18181B] hover:bg-zinc-800 text-white text-xs font-semibold shadow-sm flex items-center gap-2 transition cursor-pointer" type="button">
+          <i class="at-cable-usb"></i>
+          <span>Connect USB</span>
+        </button>
+        <button id="btn-disconnect" class="hidden px-4 py-2 rounded-full bg-red-50 border border-red-200 text-red-600 hover:bg-red-100 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer" type="button">
+          <i class="at-xmark-circle"></i>
+          <span>Disconnect</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- WebUSB Browser Warning Banner -->
+    <div id="webusb-warning" class="hidden bg-amber-50 border border-amber-200 text-amber-800 rounded-2xl px-4 py-3 text-sm flex items-center gap-2.5">
+      <i class="at-info-circle text-lg text-amber-600"></i>
+      <span>
+        <strong>WebUSB not detected:</strong> Use <strong>Google Chrome</strong>, <strong>Microsoft Edge</strong>, or <strong>Brave</strong> on <code>https://</code> or <code>localhost</code> to connect a real phone, or click <strong>Try Demo</strong>.
+      </span>
+    </div>
+
+    <!-- Page Title & Device Status Row -->
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <h1 class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900">
+          Android Debloat Dashboard
+        </h1>
+        <i class="at-gear text-zinc-400 text-lg"></i>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div class="bg-white rounded-full px-4 py-2 shadow-sm border border-zinc-200/70 flex items-center gap-2.5 text-xs">
+          <span id="status-dot" class="w-2.5 h-2.5 rounded-full bg-zinc-300 inline-block"></span>
+          <span id="device-name" class="font-semibold text-zinc-800">No device connected</span>
+          <span id="device-meta" class="text-zinc-400 hidden sm:inline">• Enable USB Debugging</span>
+        </div>
+        <button id="btn-rescan" class="icon-circle-btn" type="button" disabled title="Rescan Device Packages">
+          <i class="at-rotate-arrow-right"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Top Bento Grid (3 Asymmetric Cards) -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+      <!-- Card 1: Recovery Potential + 7-Bar Category Chart -->
+      <div class="lg:col-span-5 bg-white rounded-3xl p-5 sm:p-6 border border-zinc-200/60 shadow-sm flex flex-col justify-between gap-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-full bg-orange-50 text-[#F95B24] grid place-items-center">
+              <i class="at-hard-disk"></i>
+            </div>
+            <span class="text-xs font-bold tracking-wider uppercase text-zinc-500">Storage Recovery</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="metric-storage-pill" class="px-3 py-1 rounded-full bg-zinc-100 text-zinc-600 text-xs font-medium">Detected</span>
+            <button id="btn-preview-top" class="w-7 h-7 rounded-full border border-zinc-200 text-zinc-500 hover:text-zinc-900 grid place-items-center transition cursor-pointer" type="button" title="Preview Selected">
+              <i class="at-arrow-up-right-circle text-sm"></i>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-baseline gap-2.5 flex-wrap">
+            <span class="font-display text-4xl font-bold tracking-tight text-zinc-900">
+              <span id="metric-storage">0</span><span class="text-xl font-semibold text-zinc-400 ml-1">MB</span>
+            </span>
+            <span id="metric-ram-badge" class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-600 text-xs font-semibold">
+              +<span id="metric-ram">0</span> MB RAM
+            </span>
+            <span id="metric-storage-sub" class="text-xs text-zinc-400">0 MB selected</span>
+          </div>
+        </div>
+
+        <!-- 7-Bar Category Breakdown Chart -->
+        <div id="category-bars" class="grid grid-cols-7 gap-2 items-end h-28 pt-2">
+          <!-- Populated dynamically by app.js -->
+        </div>
+      </div>
+
+      <!-- Card 2: Bloatware Breakdown Semicircular Arc Gauge -->
+      <div class="lg:col-span-4 bg-white rounded-3xl p-5 sm:p-6 border border-zinc-200/60 shadow-sm flex flex-col justify-between gap-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-full bg-orange-50 text-[#F95B24] grid place-items-center">
+              <i class="at-chip-memory"></i>
+            </div>
+            <span class="text-xs font-bold tracking-wider uppercase text-zinc-500">Bloatware Scan</span>
+          </div>
+          <span id="metric-total-pkgs" class="text-xs text-zinc-400 font-medium">0 scanned</span>
+        </div>
+
+        <div class="flex items-center justify-center gap-4 text-[11px] font-medium text-zinc-500">
+          <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#F95B24]"></span>Recommended</span>
+          <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-400"></span>Advanced</span>
+          <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-zinc-200"></span>Restorable</span>
+        </div>
+
+        <!-- Segmented Semicircular Gauge -->
+        <div class="relative flex flex-col items-center justify-center my-1">
+          <svg viewBox="0 0 220 118" class="w-52 h-28 overflow-visible">
+            <g id="gauge-segments"></g>
+          </svg>
+          <div class="absolute bottom-1 text-center">
+            <div id="metric-detected" class="font-display text-3xl font-bold text-zinc-900 leading-none">0</div>
+            <div class="text-[11px] text-zinc-400 font-medium mt-1">Detected</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-[#F6F7F9] rounded-2xl p-3">
+            <div class="text-[11px] text-zinc-400 font-medium">Storage Free</div>
+            <div id="stat-storage-free" class="font-display text-lg font-bold text-zinc-900 mt-0.5">--</div>
+          </div>
+          <div class="bg-[#F6F7F9] rounded-2xl p-3">
+            <div class="text-[11px] text-zinc-400 font-medium">RAM Free</div>
+            <div id="stat-ram-free" class="font-display text-lg font-bold text-zinc-900 mt-0.5">--</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3: OEM Insight & Smart Recommendation -->
+      <div class="lg:col-span-3 bg-white rounded-3xl p-5 sm:p-6 border border-zinc-200/60 shadow-sm flex flex-col justify-between gap-4">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-full bg-[#F95B24] text-white grid place-items-center shadow-sm shadow-orange-500/20">
+              <i class="at-bookmark-star"></i>
+            </div>
+            <span class="text-xs font-bold tracking-wider uppercase text-zinc-500">OEM Insight</span>
+          </div>
+          <button id="btn-select-rec" class="px-3 py-1 rounded-full bg-white border border-zinc-200 hover:border-[#F95B24] text-xs font-semibold text-zinc-700 transition cursor-pointer disabled:opacity-40" type="button" disabled>
+            Select Safe
+          </button>
+        </div>
+
+        <div>
+          <div class="font-display text-5xl font-bold tracking-tight text-zinc-900">
+            <span id="metric-rec-count">0</span><span class="text-[#F95B24]">+</span>
+          </div>
+          <div class="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-semibold">
+            <i class="at-check-circle"></i>
+            <span>Safe to remove without root</span>
+          </div>
+        </div>
+
+        <p id="oem-insight-text" class="text-xs text-zinc-500 leading-relaxed">
+          Connect an Android phone via USB or click <strong>Try Demo</strong> to receive manufacturer-specific debloat recommendations.
+        </p>
+      </div>
+
+    </section>
+
+    <!-- Bottom Bento Grid (2 Asymmetric Cards) -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+      <!-- Card 4 (Left): Debloat Progress / Quick Action Card -->
+      <div class="lg:col-span-4 rounded-3xl overflow-hidden relative min-h-[280px] bg-gradient-to-br from-[#F95B24] via-[#EA580C] to-[#9A3412] p-5 flex flex-col justify-between shadow-sm">
+        <!-- Decorative subtle ribs matching reference card -->
+        <div class="flex items-center justify-between">
+          <span class="px-3 py-1 rounded-full bg-white/90 text-zinc-900 text-xs font-semibold shadow-sm">
+            Rollback: <span id="metric-restorable">0</span> apps
+          </span>
+          <button id="btn-clear-sel" class="px-3 py-1 rounded-full bg-white/20 hover:bg-white/30 text-white text-xs font-medium backdrop-blur-sm transition cursor-pointer disabled:opacity-40" type="button" disabled>
+            Clear Selection
+          </button>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 shadow-lg mt-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-xs font-semibold text-zinc-400 uppercase tracking-wider">Selected Queue</div>
+              <div class="font-display text-3xl font-bold text-zinc-900 mt-1">
+                <span id="selected-count">0</span><span class="text-[#F95B24]"> apps</span>
+              </div>
+            </div>
+            <button id="btn-preview" class="px-4 py-2.5 rounded-full bg-[#18181B] hover:bg-zinc-800 text-white text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer disabled:opacity-40" type="button" disabled>
+              <span id="btn-preview-label">Preview</span>
+              <i class="at-arrow-up-right-circle"></i>
+            </button>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-zinc-100 flex items-center justify-between text-xs">
+            <span class="text-zinc-500">Estimated Impact</span>
+            <span id="selected-impact" class="font-semibold text-zinc-900">0 MB storage, 0 MB RAM</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 5 (Right): Package Explorer Table -->
+      <div class="lg:col-span-8 bg-white rounded-3xl p-5 sm:p-6 border border-zinc-200/60 shadow-sm flex flex-col gap-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-full bg-orange-50 text-[#F95B24] grid place-items-center">
+              <i class="at-mobile-portrait"></i>
+            </div>
+            <span id="explorer-title" class="text-xs font-bold tracking-wider uppercase text-zinc-500">Detected Bloatware</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="relative">
+              <input
+                id="search-input"
+                type="search"
+                class="bg-[#F6F7F9] border border-zinc-200/80 rounded-full pl-4 pr-3 py-1.5 text-xs text-zinc-800 placeholder:text-zinc-400 focus:outline-none focus:border-[#F95B24] w-48 sm:w-56"
+                placeholder="Search app or package..."
+              />
+            </div>
+            <select id="filter-brand" class="bg-[#F6F7F9] border border-zinc-200/80 rounded-full px-3 py-1.5 text-xs text-zinc-700 focus:outline-none focus:border-[#F95B24]">
+              <option value="all">All Brands</option>
+            </select>
+            <select id="filter-safety" class="bg-[#F6F7F9] border border-zinc-200/80 rounded-full px-3 py-1.5 text-xs text-zinc-700 focus:outline-none focus:border-[#F95B24]">
+              <option value="all">All Safety</option>
+              <option value="recommended">Recommended</option>
+              <option value="advanced">Advanced</option>
+              <option value="expert">Expert</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Table Header -->
+        <div class="hidden sm:grid grid-cols-12 gap-3 px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-400 border-b border-zinc-100">
+          <div class="col-span-5">Application / Package</div>
+          <div class="col-span-2">Brand</div>
+          <div class="col-span-2">Est. Impact</div>
+          <div class="col-span-3 text-right">Safety Status</div>
+        </div>
+
+        <!-- Scrollable Package Rows -->
+        <div id="package-list" class="flex flex-col divide-y divide-zinc-100 max-h-[380px] overflow-y-auto pr-1">
+          <div class="py-12 text-center text-zinc-400">
+            <div class="w-12 h-12 rounded-2xl bg-orange-50 text-[#F95B24] grid place-items-center mx-auto mb-3 text-2xl">
+              <i class="at-mobile-portrait"></i>
+            </div>
+            <div class="font-display font-semibold text-zinc-800 text-base">Ready to Scan Your Android Device</div>
+            <p class="text-xs text-zinc-500 max-w-md mx-auto mt-1">
+              No software or ADB drivers to install. Connect your phone via USB and click <strong>Connect USB</strong>, or test with <strong>Try Demo</strong>.
+            </p>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Collapsible Live ADB Execution Log -->
+    <section id="console-card" class="hidden bg-white rounded-3xl p-5 border border-zinc-200/60 shadow-sm">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2">
+          <i class="at-coding text-[#F95B24]"></i>
+          <span class="text-xs font-bold tracking-wider uppercase text-zinc-500">Live ADB Execution Log</span>
+        </div>
+        <button id="btn-clear-log" class="text-xs font-semibold text-zinc-400 hover:text-zinc-700 cursor-pointer" type="button">Clear</button>
+      </div>
+      <div id="adb-log" class="bg-zinc-950 text-zinc-300 rounded-2xl p-3.5 font-mono text-xs max-h-44 overflow-y-auto flex flex-col gap-1"></div>
+    </section>
+
+  </div>
+
+  <!-- Preview & Confirm Modal -->
+  <div id="confirm-modal" class="fixed inset-0 bg-zinc-900/40 backdrop-blur-sm grid place-items-center p-4 z-50 hidden" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-3xl border border-zinc-200 shadow-2xl w-full max-w-xl max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-zinc-100">
+        <h2 id="modal-title" class="font-display font-bold text-lg text-zinc-900">Preview &amp; Confirm</h2>
+        <button id="btn-close-modal" class="icon-circle-btn" type="button"><i class="at-xmark-circle"></i></button>
+      </div>
+      <div class="p-6 overflow-y-auto flex flex-col gap-4">
+        <p id="modal-desc" class="text-sm text-zinc-600"></p>
+
+        <div id="removal-mode-group" class="flex flex-col gap-2">
+          <label class="flex items-start gap-3 p-3 rounded-2xl border border-zinc-200 bg-zinc-50 cursor-pointer">
+            <input type="radio" name="removal-mode" value="uninstall" checked class="mt-1 accent-[#F95B24]" />
+            <div>
+              <div class="text-sm font-semibold text-zinc-900">Uninstall for User 0 (Recommended)</div>
+              <div class="text-xs text-zinc-500">Runs <code>pm uninstall -k --user 0</code>. Safe, non-root, and reversible via Rollback.</div>
+            </div>
+          </label>
+          <label class="flex items-start gap-3 p-3 rounded-2xl border border-zinc-200 bg-zinc-50 cursor-pointer">
+            <input type="radio" name="removal-mode" value="disable" class="mt-1 accent-[#F95B24]" />
+            <div>
+              <div class="text-sm font-semibold text-zinc-900">Disable Only</div>
+              <div class="text-xs text-zinc-500">Runs <code>pm disable-user --user 0</code>. Keeps app installed but prevents background execution.</div>
+            </div>
+          </label>
+        </div>
+
+        <div id="modal-command-list" class="bg-zinc-950 text-sky-300 rounded-2xl p-3.5 font-mono text-xs max-h-48 overflow-y-auto flex flex-col gap-1"></div>
+      </div>
+      <div class="flex justify-end gap-2.5 px-6 py-4 border-t border-zinc-100 bg-zinc-50">
+        <button id="btn-cancel-modal" class="px-4 py-2 rounded-full bg-white border border-zinc-200 text-xs font-semibold text-zinc-700 hover:bg-zinc-100 cursor-pointer" type="button">Cancel</button>
+        <button id="btn-execute-modal" class="px-5 py-2 rounded-full bg-[#F95B24] hover:bg-[#EA580C] text-white text-xs font-semibold shadow-sm cursor-pointer" type="button">Execute on Device</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Setup Guide Modal -->
+  <div id="guide-modal" class="fixed inset-0 bg-zinc-900/40 backdrop-blur-sm grid place-items-center p-4 z-50 hidden" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-3xl border border-zinc-200 shadow-2xl w-full max-w-lg overflow-hidden">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-zinc-100">
+        <h2 class="font-display font-bold text-lg text-zinc-900">Zero-Install USB Setup Guide</h2>
+        <button id="btn-close-guide" class="icon-circle-btn" type="button"><i class="at-xmark-circle"></i></button>
+      </div>
+      <div class="p-6 text-sm text-zinc-600">
+        <ol class="list-decimal pl-5 flex flex-col gap-2.5 leading-relaxed">
+          <li><strong>Enable Developer Options:</strong> Go to <em>Settings → About Phone</em> and tap <em>Build Number</em> 7 times.</li>
+          <li><strong>Enable USB Debugging:</strong> Open <em>Settings → Developer Options</em> and turn on <em>USB Debugging</em>.</li>
+          <li><strong>Connect via USB:</strong> Plug your Android phone in with a data-capable cable.</li>
+          <li><strong>If desktop ADB is running:</strong> Run <code>adb kill-server</code> so Chrome can claim the USB interface.</li>
+          <li><strong>Approve RSA Prompt:</strong> Click <em>Connect USB</em>, pick your device, and tap <em>Allow</em> on your phone screen.</li>
+        </ol>
+      </div>
+      <div class="flex justify-end px-6 py-4 border-t border-zinc-100 bg-zinc-50">
+        <button id="btn-ok-guide" class="px-5 py-2 rounded-full bg-[#18181B] text-white text-xs font-semibold cursor-pointer" type="button">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
