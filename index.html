@@ -4,6 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DebloatOS — Zero-Install Android Debloater</title>
+  <meta name="description" content="100% browser-based, zero-install Android debloater powered by WebUSB. Safely scan, uninstall, disable, and restore bloatware without desktop ADB." />
+  <meta property="og:title" content="DebloatOS — Zero-Install Android Debloater" />
+  <meta property="og:description" content="Plug-and-play WebUSB Android debloater. Runs 100% locally in your browser with one-click rollback." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23F95B24'/%3E%3Crect x='20' y='12' width='24' height='40' rx='5' fill='none' stroke='%23fff' stroke-width='4'/%3E%3Ccircle cx='32' cy='45' r='2.5' fill='%23fff'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
@@ -23,43 +28,46 @@
         </div>
         <div>
           <span class="font-display font-bold text-lg tracking-tight text-zinc-900">DebloatOS</span>
-          <span class="block text-[11px] font-medium text-zinc-400 -mt-0.5">Zero-Install WebUSB</span>
+          <span class="block text-[11px] font-medium text-zinc-500 -mt-0.5">Zero-Install WebUSB</span>
         </div>
       </div>
 
       <!-- Center Floating Pill Nav -->
-      <nav class="bg-white rounded-full p-1.5 shadow-sm border border-zinc-200/70 flex items-center gap-1" role="tablist">
-        <button class="nav-pill active" data-tab="installed" role="tab">
-          <i class="at-home"></i>
-          <span>Dashboard</span>
-          <span id="badge-installed" class="pill-count">0</span>
-        </button>
-        <button class="nav-pill" data-tab="restorable" role="tab" title="Removed (Rollback)">
-          <i class="at-rotate-arrow-right"></i>
-          <span>Rollback</span>
-          <span id="badge-restorable" class="pill-count">0</span>
-        </button>
-        <button class="nav-pill" data-tab="all" role="tab" title="All Device Packages">
-          <i class="at-folders"></i>
-          <span>All Apps</span>
-          <span id="badge-all" class="pill-count">0</span>
-        </button>
-        <button id="btn-toggle-console" class="nav-pill" type="button" title="Toggle ADB Console">
-          <i class="at-coding"></i>
+      <nav aria-label="Primary navigation" class="bg-white rounded-full p-1.5 shadow-sm border border-zinc-200/70 flex items-center gap-1">
+        <div role="tablist" aria-label="Package views" class="flex items-center gap-1">
+          <button class="nav-pill active" data-tab="installed" role="tab" aria-selected="true" type="button">
+            <i class="at-home" aria-hidden="true"></i>
+            <span>Dashboard</span>
+            <span id="badge-installed" class="pill-count">0</span>
+          </button>
+          <button class="nav-pill" data-tab="restorable" role="tab" aria-selected="false" type="button" title="Removed (Rollback)">
+            <i class="at-rotate-arrow-right" aria-hidden="true"></i>
+            <span>Rollback</span>
+            <span id="badge-restorable" class="pill-count">0</span>
+          </button>
+          <button class="nav-pill" data-tab="all" role="tab" aria-selected="false" type="button" title="All Device Packages">
+            <i class="at-folders" aria-hidden="true"></i>
+            <span>All Apps</span>
+            <span id="badge-all" class="pill-count">0</span>
+          </button>
+        </div>
+        <span class="w-px h-5 bg-zinc-200 mx-0.5" aria-hidden="true"></span>
+        <button id="btn-toggle-console" class="nav-pill" type="button" aria-pressed="false" title="Toggle ADB Console">
+          <i class="at-coding" aria-hidden="true"></i>
           <span>Console</span>
         </button>
       </nav>
 
       <!-- Right Utility & Connect Controls -->
       <div class="flex items-center gap-2">
-        <button id="btn-guide" class="icon-circle-btn" type="button" title="USB Debugging Setup Guide">
-          <i class="at-info-circle"></i>
+        <button id="btn-guide" class="icon-circle-btn" type="button" title="USB Debugging Setup Guide" aria-label="USB Debugging Setup Guide">
+          <i class="at-info-circle" aria-hidden="true"></i>
         </button>
-        <button id="btn-export-json" class="icon-circle-btn" type="button" disabled title="Export JSON Preset">
-          <i class="at-arrow-down-to-bracket"></i>
+        <button id="btn-export-json" class="icon-circle-btn" type="button" disabled title="Export JSON Preset" aria-label="Export JSON Preset">
+          <i class="at-arrow-down-to-bracket" aria-hidden="true"></i>
         </button>
-        <button id="btn-import-json" class="icon-circle-btn" type="button" disabled title="Import JSON Preset">
-          <i class="at-arrow-up-from-square"></i>
+        <button id="btn-import-json" class="icon-circle-btn" type="button" disabled title="Import JSON Preset" aria-label="Import JSON Preset">
+          <i class="at-arrow-up-from-square" aria-hidden="true"></i>
         </button>
         <input id="input-import-json" type="file" accept="application/json,.json" class="hidden" />
 
@@ -98,10 +106,10 @@
         <div class="bg-white rounded-full px-4 py-2 shadow-sm border border-zinc-200/70 flex items-center gap-2.5 text-xs">
           <span id="status-dot" class="w-2.5 h-2.5 rounded-full bg-zinc-300 inline-block"></span>
           <span id="device-name" class="font-semibold text-zinc-800">No device connected</span>
-          <span id="device-meta" class="text-zinc-400 hidden sm:inline">• Enable USB Debugging</span>
+          <span id="device-meta" class="text-zinc-500 hidden sm:inline">• Enable USB Debugging</span>
         </div>
-        <button id="btn-rescan" class="icon-circle-btn" type="button" disabled title="Rescan Device Packages">
-          <i class="at-rotate-arrow-right"></i>
+        <button id="btn-rescan" class="icon-circle-btn" type="button" disabled title="Rescan Device Packages" aria-label="Rescan Device Packages">
+          <i class="at-rotate-arrow-right" aria-hidden="true"></i>
         </button>
       </div>
     </div>
@@ -120,8 +128,8 @@
           </div>
           <div class="flex items-center gap-2">
             <span id="metric-storage-pill" class="px-3 py-1 rounded-full bg-zinc-100 text-zinc-600 text-xs font-medium">Detected</span>
-            <button id="btn-preview-top" class="w-7 h-7 rounded-full border border-zinc-200 text-zinc-500 hover:text-zinc-900 grid place-items-center transition cursor-pointer" type="button" title="Preview Selected">
-              <i class="at-arrow-up-right-circle text-sm"></i>
+            <button id="btn-preview-top" class="w-7 h-7 rounded-full border border-zinc-200 text-zinc-500 hover:text-zinc-900 grid place-items-center transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed" type="button" disabled title="Preview Selected" aria-label="Preview Selected">
+              <i class="at-arrow-up-right-circle text-sm" aria-hidden="true"></i>
             </button>
           </div>
         </div>
@@ -129,12 +137,12 @@
         <div>
           <div class="flex items-baseline gap-2.5 flex-wrap">
             <span class="font-display text-4xl font-bold tracking-tight text-zinc-900">
-              <span id="metric-storage">0</span><span class="text-xl font-semibold text-zinc-400 ml-1">MB</span>
+              <span id="metric-storage">0</span><span class="text-xl font-semibold text-zinc-500 ml-1">MB</span>
             </span>
-            <span id="metric-ram-badge" class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-600 text-xs font-semibold">
+            <span id="metric-ram-badge" class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold">
               +<span id="metric-ram">0</span> MB RAM
             </span>
-            <span id="metric-storage-sub" class="text-xs text-zinc-400">0 MB selected</span>
+            <span id="metric-storage-sub" class="text-xs text-zinc-500">0 MB selected</span>
           </div>
         </div>
 
@@ -153,7 +161,7 @@
             </div>
             <span class="text-xs font-bold tracking-wider uppercase text-zinc-500">Bloatware Scan</span>
           </div>
-          <span id="metric-total-pkgs" class="text-xs text-zinc-400 font-medium">0 scanned</span>
+          <span id="metric-total-pkgs" class="text-xs text-zinc-500 font-medium">0 scanned</span>
         </div>
 
         <div class="flex items-center justify-center gap-4 text-[11px] font-medium text-zinc-500">
@@ -169,17 +177,17 @@
           </svg>
           <div class="absolute bottom-1 text-center">
             <div id="metric-detected" class="font-display text-3xl font-bold text-zinc-900 leading-none">0</div>
-            <div class="text-[11px] text-zinc-400 font-medium mt-1">Detected</div>
+            <div class="text-[11px] text-zinc-500 font-medium mt-1">Detected</div>
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div class="bg-[#F6F7F9] rounded-2xl p-3">
-            <div class="text-[11px] text-zinc-400 font-medium">Storage Free</div>
+            <div class="text-[11px] text-zinc-500 font-medium">Storage Free</div>
             <div id="stat-storage-free" class="font-display text-lg font-bold text-zinc-900 mt-0.5">--</div>
           </div>
           <div class="bg-[#F6F7F9] rounded-2xl p-3">
-            <div class="text-[11px] text-zinc-400 font-medium">RAM Free</div>
+            <div class="text-[11px] text-zinc-500 font-medium">RAM Free</div>
             <div id="stat-ram-free" class="font-display text-lg font-bold text-zinc-900 mt-0.5">--</div>
           </div>
         </div>
@@ -264,17 +272,18 @@
 
           <div class="flex flex-wrap items-center gap-2">
             <div class="relative">
+              <label for="search-input" class="sr-only">Search app or package</label>
               <input
                 id="search-input"
                 type="search"
-                class="bg-[#F6F7F9] border border-zinc-200/80 rounded-full pl-4 pr-3 py-1.5 text-xs text-zinc-800 placeholder:text-zinc-400 focus:outline-none focus:border-[#F95B24] w-48 sm:w-56"
+                class="bg-[#F6F7F9] border border-zinc-200/80 rounded-full pl-4 pr-3 py-1.5 text-xs text-zinc-800 placeholder:text-zinc-500 focus:outline-none focus:border-[#F95B24] w-48 sm:w-56"
                 placeholder="Search app or package..."
               />
             </div>
-            <select id="filter-brand" class="bg-[#F6F7F9] border border-zinc-200/80 rounded-full px-3 py-1.5 text-xs text-zinc-700 focus:outline-none focus:border-[#F95B24]">
+            <select id="filter-brand" aria-label="Filter by brand" class="bg-[#F6F7F9] border border-zinc-200/80 rounded-full px-3 py-1.5 text-xs text-zinc-700 focus:outline-none focus:border-[#F95B24]">
               <option value="all">All Brands</option>
             </select>
-            <select id="filter-safety" class="bg-[#F6F7F9] border border-zinc-200/80 rounded-full px-3 py-1.5 text-xs text-zinc-700 focus:outline-none focus:border-[#F95B24]">
+            <select id="filter-safety" aria-label="Filter by safety tier" class="bg-[#F6F7F9] border border-zinc-200/80 rounded-full px-3 py-1.5 text-xs text-zinc-700 focus:outline-none focus:border-[#F95B24]">
               <option value="all">All Safety</option>
               <option value="recommended">Recommended</option>
               <option value="advanced">Advanced</option>
@@ -284,7 +293,7 @@
         </div>
 
         <!-- Table Header -->
-        <div class="hidden sm:grid grid-cols-12 gap-3 px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-400 border-b border-zinc-100">
+        <div class="hidden sm:grid grid-cols-12 gap-3 px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-500 border-b border-zinc-100">
           <div class="col-span-5">Application / Package</div>
           <div class="col-span-2">Brand</div>
           <div class="col-span-2">Est. Impact</div>
@@ -319,14 +328,25 @@
       <div id="adb-log" class="bg-zinc-950 text-zinc-300 rounded-2xl p-3.5 font-mono text-xs max-h-44 overflow-y-auto flex flex-col gap-1"></div>
     </section>
 
+    <!-- Footer: Local Processing & Privacy Transparency -->
+    <footer class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-zinc-200/70 text-xs text-zinc-500">
+      <span>100% local in-browser processing via WebUSB &amp; IndexedDB. No device data leaves your computer.</span>
+      <button id="btn-privacy" class="font-semibold text-zinc-700 hover:text-zinc-900 underline underline-offset-2 cursor-pointer" type="button">
+        Privacy &amp; Security Notice
+      </button>
+    </footer>
+
   </div>
 
+  <!-- Toast Notification Container -->
+  <div id="toast-container" aria-live="polite" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
   <!-- Preview & Confirm Modal -->
-  <div id="confirm-modal" class="fixed inset-0 bg-zinc-900/40 backdrop-blur-sm grid place-items-center p-4 z-50 hidden" role="dialog" aria-modal="true">
+  <div id="confirm-modal" class="fixed inset-0 bg-zinc-900/40 backdrop-blur-sm grid place-items-center p-4 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="bg-white rounded-3xl border border-zinc-200 shadow-2xl w-full max-w-xl max-h-[85vh] flex flex-col overflow-hidden">
       <div class="flex items-center justify-between px-6 py-4 border-b border-zinc-100">
         <h2 id="modal-title" class="font-display font-bold text-lg text-zinc-900">Preview &amp; Confirm</h2>
-        <button id="btn-close-modal" class="icon-circle-btn" type="button"><i class="at-xmark-circle"></i></button>
+        <button id="btn-close-modal" class="icon-circle-btn" type="button" aria-label="Close modal"><i class="at-xmark-circle" aria-hidden="true"></i></button>
       </div>
       <div class="p-6 overflow-y-auto flex flex-col gap-4">
         <p id="modal-desc" class="text-sm text-zinc-600"></p>
@@ -352,17 +372,17 @@
       </div>
       <div class="flex justify-end gap-2.5 px-6 py-4 border-t border-zinc-100 bg-zinc-50">
         <button id="btn-cancel-modal" class="px-4 py-2 rounded-full bg-white border border-zinc-200 text-xs font-semibold text-zinc-700 hover:bg-zinc-100 cursor-pointer" type="button">Cancel</button>
-        <button id="btn-execute-modal" class="px-5 py-2 rounded-full bg-[#F95B24] hover:bg-[#EA580C] text-white text-xs font-semibold shadow-sm cursor-pointer" type="button">Execute on Device</button>
+        <button id="btn-execute-modal" class="px-5 py-2 rounded-full bg-[#D9480F] hover:bg-[#C2410C] text-white text-xs font-semibold shadow-sm cursor-pointer" type="button">Execute on Device</button>
       </div>
     </div>
   </div>
 
   <!-- Setup Guide Modal -->
-  <div id="guide-modal" class="fixed inset-0 bg-zinc-900/40 backdrop-blur-sm grid place-items-center p-4 z-50 hidden" role="dialog" aria-modal="true">
+  <div id="guide-modal" class="fixed inset-0 bg-zinc-900/40 backdrop-blur-sm grid place-items-center p-4 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="guide-modal-title">
     <div class="bg-white rounded-3xl border border-zinc-200 shadow-2xl w-full max-w-lg overflow-hidden">
       <div class="flex items-center justify-between px-6 py-4 border-b border-zinc-100">
-        <h2 class="font-display font-bold text-lg text-zinc-900">Zero-Install USB Setup Guide</h2>
-        <button id="btn-close-guide" class="icon-circle-btn" type="button"><i class="at-xmark-circle"></i></button>
+        <h2 id="guide-modal-title" class="font-display font-bold text-lg text-zinc-900">Zero-Install USB Setup Guide</h2>
+        <button id="btn-close-guide" class="icon-circle-btn" type="button" aria-label="Close setup guide"><i class="at-xmark-circle" aria-hidden="true"></i></button>
       </div>
       <div class="p-6 text-sm text-zinc-600">
         <ol class="list-decimal pl-5 flex flex-col gap-2.5 leading-relaxed">
@@ -375,6 +395,49 @@
       </div>
       <div class="flex justify-end px-6 py-4 border-t border-zinc-100 bg-zinc-50">
         <button id="btn-ok-guide" class="px-5 py-2 rounded-full bg-[#18181B] text-white text-xs font-semibold cursor-pointer" type="button">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Privacy & Security Notice Modal -->
+  <div id="privacy-modal" class="fixed inset-0 bg-zinc-900/40 backdrop-blur-sm grid place-items-center p-4 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="privacy-modal-title">
+    <div class="bg-white rounded-3xl border border-zinc-200 shadow-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-zinc-100">
+        <div>
+          <h2 id="privacy-modal-title" class="font-display font-bold text-lg text-zinc-900">Privacy Policy, Security &amp; Legal Notice</h2>
+          <p class="text-[11px] text-zinc-500">Effective Date: December 7, 2026 • 100% Client-Side Processing</p>
+        </div>
+        <button id="btn-close-privacy" class="icon-circle-btn" type="button" aria-label="Close privacy notice"><i class="at-xmark-circle" aria-hidden="true"></i></button>
+      </div>
+      <div class="p-6 overflow-y-auto text-xs sm:text-sm text-zinc-600 flex flex-col gap-4 leading-relaxed">
+        <section>
+          <h3 class="font-semibold text-zinc-900 mb-1">1. Zero-Backend Architecture &amp; No Personal Data Collection</h3>
+          <p>DebloatOS is a 100% client-side static web application with no backend server, database, or user accounts. Device serial numbers, manufacturer/model metadata, storage/RAM stats, package lists, and ADB commands are processed <strong>exclusively in your browser's local memory</strong> and are never transmitted to any server.</p>
+        </section>
+        <section>
+          <h3 class="font-semibold text-zinc-900 mb-1">2. Local Browser Storage (IndexedDB) &amp; Presets</h3>
+          <p>WebUSB ADB RSA authentication keys are generated locally and stored in your browser's <code>IndexedDB</code> (<code>ZeroInstallAndroidDebloater</code>) solely to persist USB debugging authorization. You can delete these keys anytime by clearing browser site data or revoking USB debugging authorizations on your phone. JSON preset export/import operates strictly on local files.</p>
+        </section>
+        <section>
+          <h3 class="font-semibold text-zinc-900 mb-1">3. No Cookies, Analytics, or Tracking</h3>
+          <p>DebloatOS sets zero HTTP cookies, uses zero analytics or telemetry scripts, and does not sell, rent, or share any personal information. It is not directed to children under 13 (or 16 in the EEA).</p>
+        </section>
+        <section>
+          <h3 class="font-semibold text-zinc-900 mb-1">4. Third-Party CDN Disclosures</h3>
+          <p>Loading this page fetches open-source client libraries and fonts from <code>esm.sh</code> (<code>@yume-chan/adb*</code>), <code>cdn.tailwindcss.com</code>, <code>unpkg.com</code> (<code>@vectopus/atlas-icons</code>), and <code>fonts.googleapis.com</code> / <code>fonts.gstatic.com</code>. Those providers receive standard HTTP request metadata (IP address, User-Agent) under their own privacy policies.</p>
+        </section>
+        <section>
+          <h3 class="font-semibold text-zinc-900 mb-1">5. Security Safeguards</h3>
+          <p>WebUSB requires a Secure Context (<code>https://</code> or <code>http://localhost</code>) and dual explicit consent (browser USB picker + Android RSA prompt). All package IDs are strictly validated (<code>^[a-zA-Z0-9._-]+$</code>) before constructing ADB commands, UI outputs are HTML-escaped, and all actions are non-root User 0 operations reversible via Rollback.</p>
+        </section>
+        <section class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 text-amber-950">
+          <h3 class="font-semibold text-amber-900 mb-1">6. Disclaimer of Warranty &amp; Limitation of Liability (Use at Your Own Risk)</h3>
+          <p>DebloatOS is provided <strong>"AS IS"</strong> without warranties of any kind. Uninstalling or disabling system/OEM packages (especially <em>Advanced</em> or <em>Expert</em> tiers) may cause app or OS instability or affect device features. You are solely responsible for reviewing commands in <strong>Preview &amp; Confirm</strong> and backing up your data. To the maximum extent permitted by law, the authors shall not be liable for any damages or data loss arising from use of this tool.</p>
+        </section>
+      </div>
+      <div class="flex items-center justify-between px-6 py-4 border-t border-zinc-100 bg-zinc-50">
+        <a href="PRIVACY_AND_SECURITY.md" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-zinc-600 hover:text-zinc-900 underline underline-offset-2">View Full Policy (Markdown)</a>
+        <button id="btn-ok-privacy" class="px-5 py-2 rounded-full bg-[#18181B] text-white text-xs font-semibold cursor-pointer" type="button">Close</button>
       </div>
     </div>
   </div>

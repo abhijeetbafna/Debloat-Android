@@ -99,7 +99,34 @@ const els = {
   guideModal: document.getElementById("guide-modal"),
   btnCloseGuide: document.getElementById("btn-close-guide"),
   btnOkGuide: document.getElementById("btn-ok-guide"),
+
+  privacyModal: document.getElementById("privacy-modal"),
+  btnPrivacy: document.getElementById("btn-privacy"),
+  btnClosePrivacy: document.getElementById("btn-close-privacy"),
+  btnOkPrivacy: document.getElementById("btn-ok-privacy"),
+
+  toastContainer: document.getElementById("toast-container"),
 };
+
+const PACKAGE_ID_REGEX = /^[a-zA-Z0-9._-]+$/;
+
+function showToast(level, message) {
+  if (!els.toastContainer) return;
+  const palette = {
+    info: "bg-zinc-900 text-white border-zinc-800",
+    success: "bg-emerald-700 text-white border-emerald-600",
+    warn: "bg-amber-600 text-white border-amber-500",
+    error: "bg-red-600 text-white border-red-500",
+  };
+  const toast = document.createElement("div");
+  toast.className = `pointer-events-auto rounded-2xl border px-4 py-2.5 text-xs font-medium shadow-lg transition-opacity duration-200 ${palette[level] || palette.info}`;
+  toast.textContent = message;
+  els.toastContainer.appendChild(toast);
+  setTimeout(() => {
+    toast.classList.add("opacity-0");
+    setTimeout(() => toast.remove(), 220);
+  }, 4000);
+}
 
 function appendLog(level, message) {
   const line = document.createElement("div");
@@ -202,9 +229,9 @@ function renderCategoryBars(detected) {
         ? "bg-gradient-to-b from-[#F95B24] to-orange-100"
         : "bg-[#F3F4F6] hover:bg-orange-100/70";
       return `
-        <div class="flex flex-col items-center gap-1.5 h-full justify-end" title="${t.key}: ~${t.mb} MB">
+        <div class="flex flex-col items-center gap-1.5 h-full justify-end" title="${escapeHtml(t.key)}: ~${escapeHtml(t.mb)} MB">
           <div class="w-full rounded-xl ${barBg} transition-all duration-300" style="height: ${pct}%"></div>
-          <span class="text-[10px] font-medium text-zinc-400">${t.label}</span>
+          <span class="text-[10px] font-medium text-zinc-500">${escapeHtml(t.label)}</span>
         </div>
       `;
     })
@@ -282,8 +309,10 @@ function updateMetrics() {
   renderGauge(detected.length, recCount, advCount);
 
   const count = state.selectedIds.size;
+  const previewDisabled = count === 0 || !state.client;
   els.selectedCount.textContent = count;
-  els.btnPreview.disabled = count === 0 || !state.client;
+  els.btnPreview.disabled = previewDisabled;
+  els.btnPreviewTop.disabled = previewDisabled;
   if (state.activeTab === "restorable") {
     els.selectedImpact.textContent = count > 0 ? "Ready to restore to user 0" : "Select apps to restore";
     els.btnPreviewLabel.textContent = "Restore";
@@ -423,22 +452,28 @@ function updateConnectionUI(connected) {
 
 async function scanDevice() {
   if (!state.client) return;
-  appendLog("info", "Scanning installed & uninstalled packages on device...");
-  const [{ installed, allKnown }, stats] = await Promise.all([
-    state.client.listPackages(),
-    state.client.getDeviceStats(),
-  ]);
-  state.installedSet = installed;
-  state.allKnownSet = allKnown;
-  state.deviceStats = stats;
-  state.selectedIds.clear();
-  updateConnectionUI(true);
-  appendLog(
-    "success",
-    `Scan complete: ${installed.size} active packages, ${getDetectedBloatware().length} known bloatware detected.`
-  );
-  updateMetrics();
-  renderPackageList();
+  try {
+    appendLog("info", "Scanning installed & uninstalled packages on device...");
+    const [{ installed, allKnown }, stats] = await Promise.all([
+      state.client.listPackages(),
+      state.client.getDeviceStats(),
+    ]);
+    state.installedSet = installed;
+    state.allKnownSet = allKnown;
+    state.deviceStats = stats;
+    state.selectedIds.clear();
+    updateConnectionUI(true);
+    appendLog(
+      "success",
+      `Scan complete: ${installed.size} active packages, ${getDetectedBloatware().length} known bloatware detected.`
+    );
+    updateMetrics();
+    renderPackageList();
+  } catch (err) {
+    const msg = err?.message || String(err);
+    appendLog("error", `Scan failed: ${msg}`);
+    showToast("error", `Scan failed: ${msg}`);
+  }
 }
 
 async function connectClient(client, existingDevice = null) {
@@ -454,7 +489,9 @@ async function connectClient(client, existingDevice = null) {
     updateConnectionUI(true);
     await scanDevice();
   } catch (err) {
-    appendLog("error", err?.message || String(err));
+    const msg = err?.message || String(err);
+    appendLog("error", msg);
+    showToast("error", msg);
     await client.disconnect().catch(() => {});
     state.client = null;
     state.deviceInfo = null;
@@ -533,33 +570,35 @@ async function executeSelectedActions() {
   closeConfirmModal();
 
   let successCount = 0;
-  for (const id of ids) {
-    try {
-      const res = isRestore
-        ? await state.client.restorePackage(id)
-        : mode === "disable"
-          ? await state.client.disablePackage(id)
-          : await state.client.uninstallPackage(id);
+  try {
+    for (const id of ids) {
+      try {
+        const res = isRestore
+          ? await state.client.restorePackage(id)
+          : mode === "disable"
+            ? await state.client.disablePackage(id)
+            : await state.client.uninstallPackage(id);
 
-      if (res.ok) {
-        successCount++;
-        appendLog("success", `${id}: ${res.output}`);
-      } else {
-        appendLog("warn", `${id}: ${res.output || "Unexpected output"}`);
+        if (res.ok) {
+          successCount++;
+          appendLog("success", `${id}: ${res.output}`);
+        } else {
+          appendLog("warn", `${id}: ${res.output || "Unexpected output"}`);
+        }
+      } catch (err) {
+        appendLog("error", `${id}: ${err?.message || String(err)}`);
       }
-    } catch (err) {
-      appendLog("error", `${id}: ${err?.message || String(err)}`);
     }
+
+    const summary = `Completed ${successCount}/${ids.length} ${isRestore ? "restore" : "debloat"} action(s).`;
+    appendLog("info", summary);
+    showToast(successCount === ids.length ? "success" : "warn", summary);
+
+    await scanDevice();
+  } finally {
+    state.busy = false;
+    els.btnExecuteModal.disabled = false;
   }
-
-  appendLog(
-    "info",
-    `Completed ${successCount}/${ids.length} ${isRestore ? "restore" : "debloat"} action(s).`
-  );
-
-  await scanDevice();
-  state.busy = false;
-  els.btnExecuteModal.disabled = false;
 }
 
 // === Event Listeners ===
@@ -605,6 +644,7 @@ els.btnClearLog.addEventListener("click", () => {
 els.btnToggleConsole.addEventListener("click", () => {
   const hidden = els.consoleCard.classList.toggle("hidden");
   els.btnToggleConsole.classList.toggle("active", !hidden);
+  els.btnToggleConsole.setAttribute("aria-pressed", String(!hidden));
   if (!hidden) {
     els.consoleCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
@@ -612,8 +652,12 @@ els.btnToggleConsole.addEventListener("click", () => {
 
 document.querySelectorAll(".nav-pill[data-tab]").forEach((tabEl) => {
   tabEl.addEventListener("click", () => {
-    document.querySelectorAll(".nav-pill[data-tab]").forEach((t) => t.classList.remove("active"));
+    document.querySelectorAll(".nav-pill[data-tab]").forEach((t) => {
+      t.classList.remove("active");
+      t.setAttribute("aria-selected", "false");
+    });
     tabEl.classList.add("active");
+    tabEl.setAttribute("aria-selected", "true");
     state.activeTab = tabEl.dataset.tab;
     state.selectedIds.clear();
     els.explorerTitle.textContent =
@@ -656,6 +700,24 @@ els.btnGuide.addEventListener("click", () => els.guideModal.classList.remove("hi
 els.btnCloseGuide.addEventListener("click", () => els.guideModal.classList.add("hidden"));
 els.btnOkGuide.addEventListener("click", () => els.guideModal.classList.add("hidden"));
 
+els.btnPrivacy.addEventListener("click", () => els.privacyModal.classList.remove("hidden"));
+els.btnClosePrivacy.addEventListener("click", () => els.privacyModal.classList.add("hidden"));
+els.btnOkPrivacy.addEventListener("click", () => els.privacyModal.classList.add("hidden"));
+
+[els.confirmModal, els.guideModal, els.privacyModal].forEach((modal) => {
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) modal.classList.add("hidden");
+  });
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    closeConfirmModal();
+    els.guideModal.classList.add("hidden");
+    els.privacyModal.classList.add("hidden");
+  }
+});
+
 els.btnExportJson.addEventListener("click", () => {
   const packages =
     state.selectedIds.size > 0
@@ -663,7 +725,9 @@ els.btnExportJson.addEventListener("click", () => {
       : getRestorablePackages().map((p) => p.id);
 
   if (packages.length === 0) {
-    appendLog("warn", "Select packages or remove some apps first to export a JSON preset.");
+    const msg = "Select packages or remove some apps first to export a JSON preset.";
+    appendLog("warn", msg);
+    showToast("warn", msg);
     return;
   }
 
@@ -680,6 +744,7 @@ els.btnExportJson.addEventListener("click", () => {
   a.click();
   URL.revokeObjectURL(url);
   appendLog("success", `Exported ${packages.length} package(s) to JSON preset.`);
+  showToast("success", `Exported ${packages.length} package(s) to JSON preset.`);
 });
 
 els.btnImportJson.addEventListener("click", () => els.inputImportJson.click());
@@ -697,16 +762,20 @@ els.inputImportJson.addEventListener("change", async (e) => {
     const visibleIds = new Set(getCurrentTabItems().map((i) => i.id));
     let matched = 0;
     for (const id of list) {
-      if (visibleIds.has(id)) {
+      if (typeof id === "string" && PACKAGE_ID_REGEX.test(id) && visibleIds.has(id)) {
         state.selectedIds.add(id);
         matched++;
       }
     }
     updateMetrics();
     renderPackageList();
-    appendLog("success", `Imported preset: matched ${matched} package(s) in current view.`);
+    const msg = `Imported preset: matched ${matched} package(s) in current view.`;
+    appendLog("success", msg);
+    showToast("success", msg);
   } catch (err) {
-    appendLog("error", `Failed to import preset: ${err?.message || err}`);
+    const msg = `Failed to import preset: ${err?.message || err}`;
+    appendLog("error", msg);
+    showToast("error", msg);
   }
 });
 

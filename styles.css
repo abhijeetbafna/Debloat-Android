@@ -15,11 +15,17 @@ body {
   border-radius: 9999px;
   font-size: 0.78rem;
   font-weight: 600;
-  color: #71717a;
+  color: #52525b;
   background: transparent;
   border: none;
   cursor: pointer;
   transition: all 0.15s ease;
+}
+
+.nav-pill:focus-visible,
+.icon-circle-btn:focus-visible {
+  outline: 2px solid #f95b24;
+  outline-offset: 2px;
 }
 
 .nav-pill:hover {
@@ -68,6 +74,13 @@ body {
 .icon-circle-btn:disabled {
   opacity: 0.4;
   cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-pill,
+  .icon-circle-btn {
+    transition: none;
+  }
 }
 
 code {

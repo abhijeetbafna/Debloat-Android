@@ -11,6 +11,18 @@ const ESM_ADB = "https://esm.sh/@yume-chan/adb@2.1.0";
 const ESM_WEBUSB = "https://esm.sh/@yume-chan/adb-daemon-webusb@2.1.0";
 const ESM_CREDENTIAL = "https://esm.sh/@yume-chan/adb-credential-web@2.1.0";
 
+const PACKAGE_ID_REGEX = /^[a-zA-Z0-9._-]+$/;
+
+/**
+ * Validates an Android package identifier to prevent shell command injection.
+ */
+export function assertValidPackageId(pkgId) {
+  if (typeof pkgId !== "string" || !PACKAGE_ID_REGEX.test(pkgId)) {
+    throw new Error(`Invalid Android package identifier: ${String(pkgId)}`);
+  }
+  return pkgId;
+}
+
 export function isWebUsbSupported() {
   return typeof navigator !== "undefined" && "usb" in navigator;
 }
@@ -221,18 +233,21 @@ export class WebUsbAdbClient {
   }
 
   async uninstallPackage(pkgId) {
+    assertValidPackageId(pkgId);
     const out = await this.shell(`pm uninstall -k --user 0 ${pkgId}`);
     const ok = out.toLowerCase().includes("success");
     return { ok, output: out.trim() };
   }
 
   async disablePackage(pkgId) {
+    assertValidPackageId(pkgId);
     const out = await this.shell(`pm disable-user --user 0 ${pkgId}`);
     const ok = out.toLowerCase().includes("disabled") || out.toLowerCase().includes("new state");
     return { ok, output: out.trim() };
   }
 
   async restorePackage(pkgId) {
+    assertValidPackageId(pkgId);
     const out = await this.shell(`cmd package install-existing ${pkgId}`);
     const ok =
       out.toLowerCase().includes("installed for user") ||
@@ -325,6 +340,7 @@ export class DemoAdbClient {
   }
 
   async uninstallPackage(pkgId) {
+    assertValidPackageId(pkgId);
     this.onLog("cmd", `$ adb shell pm uninstall -k --user 0 ${pkgId}`);
     await new Promise((r) => setTimeout(r, 120));
     this.installed.delete(pkgId);
@@ -332,6 +348,7 @@ export class DemoAdbClient {
   }
 
   async disablePackage(pkgId) {
+    assertValidPackageId(pkgId);
     this.onLog("cmd", `$ adb shell pm disable-user --user 0 ${pkgId}`);
     await new Promise((r) => setTimeout(r, 120));
     this.installed.delete(pkgId);
@@ -339,6 +356,7 @@ export class DemoAdbClient {
   }
 
   async restorePackage(pkgId) {
+    assertValidPackageId(pkgId);
     this.onLog("cmd", `$ adb shell cmd package install-existing ${pkgId}`);
     await new Promise((r) => setTimeout(r, 140));
     this.installed.add(pkgId);
