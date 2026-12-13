@@ -197,19 +197,27 @@ test("Regression: getAvailablePublishers pins synthetic labels last and returns 
 
 test("Security Regression: CSP, referrer policy, zero external scripts/styles, and no eval", () => {
   const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-  const html = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
+  for (const page of ["index.html", "architecture.html"]) {
+    const html = fs.readFileSync(path.join(rootDir, page), "utf8");
+    assert.match(html, /http-equiv="Content-Security-Policy"[^>]*script-src 'self'/, `${page} missing CSP`);
+    assert.match(html, /http-equiv="Content-Security-Policy"[^>]*object-src 'none'/, `${page} missing object-src`);
+    assert.match(html, /name="referrer"\s+content="no-referrer"/, `${page} missing referrer policy`);
+    assert.equal(/<(script|link)[^>]+(src|href)=["']https?:\/\//i.test(html), false, `${page} has external CDN`);
 
-  assert.match(html, /http-equiv="Content-Security-Policy"[^>]*script-src 'self'/);
-  assert.match(html, /http-equiv="Content-Security-Policy"[^>]*object-src 'none'/);
-  assert.match(html, /name="referrer"\s+content="no-referrer"/);
-  assert.equal(/<(script|link)[^>]+(src|href)=["']https?:\/\//i.test(html), false);
-
-  const externalLinks = html.match(/<a\b[^>]*href="https?:\/\/[^"]+"[^>]*>/gi) || [];
-  for (const tag of externalLinks) {
-    assert.match(tag, /rel="noopener noreferrer"/);
+    const externalLinks = html.match(/<a\b[^>]*href="https?:\/\/[^"]+"[^>]*>/gi) || [];
+    for (const tag of externalLinks) {
+      assert.match(tag, /rel="noopener noreferrer"/);
+    }
   }
 
-  for (const rel of ["src/adb/client.js", "src/domain/constants.js", "src/domain/session.js", "src/ui/app.js"]) {
+  for (const rel of [
+    "src/adb/client.js",
+    "src/domain/constants.js",
+    "src/domain/session.js",
+    "src/ui/app.js",
+    "src/ui/architecture.js",
+    "src/ui/dot-matrix.js",
+  ]) {
     const code = fs.readFileSync(path.join(rootDir, rel), "utf8");
     assert.equal(/\beval\s*\(|new\s+Function\s*\(/.test(code), false, `${rel} must not use eval/Function`);
   }

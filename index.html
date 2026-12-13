@@ -58,10 +58,10 @@
           <i class="at-mobile-portrait" aria-hidden="true"></i>
           <span>Device Info</span>
         </button>
-        <button id="btn-toggle-arch" class="nav-pill" type="button" aria-pressed="false" title="Toggle System Architecture">
+        <a href="architecture.html" class="nav-pill" title="Product &amp; System Architecture">
           <i class="at-folders" aria-hidden="true"></i>
           <span>Architecture</span>
-        </button>
+        </a>
         <button id="btn-toggle-console" class="nav-pill" type="button" aria-pressed="false" title="Toggle ADB Console">
           <i class="at-coding" aria-hidden="true"></i>
           <span>Console</span>
@@ -225,60 +225,6 @@
       </dl>
     </section>
 
-    <!-- Collapsible System Architecture Panel -->
-    <section id="architecture-card" class="hidden bg-white/95 dark:bg-zinc-900/95 backdrop-blur rounded-2xl p-5 sm:p-6 border border-zinc-200/80 dark:border-zinc-800 flex-col gap-5">
-      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-zinc-100 dark:border-zinc-800">
-        <div>
-          <h2 class="text-xs font-bold tracking-wider uppercase text-zinc-700 dark:text-zinc-200">System Architecture &amp; Security Boundaries</h2>
-          <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Layered client-side design with pure domain logic, transport adapters, and zero external runtime dependencies.</p>
-        </div>
-        <span class="px-2.5 py-1 rounded-full bg-orange-50 dark:bg-orange-950/60 text-[#D9480F] dark:text-orange-300 text-[11px] font-semibold">Client-Side · Strict CSP</span>
-      </div>
-
-      <!-- Layered Architecture Flow -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-        <div class="rounded-xl p-4 bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200/70 dark:border-zinc-700/80 flex flex-col gap-2">
-          <div class="text-[11px] font-bold uppercase tracking-wider text-[#D9480F] dark:text-orange-400">1. Presentation Layer</div>
-          <div class="font-mono text-[11px] text-zinc-800 dark:text-zinc-200">src/ui/app.js · src/styles/main.css</div>
-          <p class="text-zinc-600 dark:text-zinc-400 leading-relaxed">
-            Binds DOM controls, Light/Dark theme persistence, SVG gauge &amp; bar charts, <code>animejs</code> transitions, and the interactive dot-matrix canvas. Escapes all dynamic HTML via <code>escapeHtml()</code>.
-          </p>
-        </div>
-
-        <div class="rounded-xl p-4 bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200/70 dark:border-zinc-700/80 flex flex-col gap-2">
-          <div class="text-[11px] font-bold uppercase tracking-wider text-[#D9480F] dark:text-orange-400">2. Pure Domain Layer</div>
-          <div class="font-mono text-[11px] text-zinc-800 dark:text-zinc-200">src/domain/session.js · constants.js · bloatware-db.js</div>
-          <p class="text-zinc-600 dark:text-zinc-400 leading-relaxed">
-            DOM-free <code>DebloatSession</code> manages package classification, dynamic publisher filtering, <code>ActionPlan</code> command parity, 1 MB prototype-safe JSON presets, and <code>assertValidPackageId</code> validation.
-          </p>
-        </div>
-
-        <div class="rounded-xl p-4 bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200/70 dark:border-zinc-700/80 flex flex-col gap-2">
-          <div class="text-[11px] font-bold uppercase tracking-wider text-[#D9480F] dark:text-orange-400">3. ADB &amp; Transport Adapters</div>
-          <div class="font-mono text-[11px] text-zinc-800 dark:text-zinc-200">src/adb/client.js · vendor/adb.bundle.js</div>
-          <p class="text-zinc-600 dark:text-zinc-400 leading-relaxed">
-            <code>AdbDevice</code> owns <code>df</code>/<code>meminfo</code>/<code>pm</code> parsers, command execution, and <code>adb.sync()</code> APK extraction, delegating raw I/O to <code>WebUsbTransport</code> or <code>DemoTransport</code>.
-          </p>
-        </div>
-      </div>
-
-      <!-- Data Flow & Security Boundaries -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-        <div class="rounded-xl p-4 bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-200/70 dark:border-zinc-700/80">
-          <div class="font-semibold text-zinc-900 dark:text-zinc-100 mb-1.5">Data &amp; Rollback Flow</div>
-          <p class="text-zinc-600 dark:text-zinc-400 leading-relaxed">
-            <code>pm list packages</code> (active) and <code>pm list packages -u</code> (all known) are diffed on every connect, so uninstalled user 0 packages remain discoverable in <strong>Rollback</strong> across browser refreshes and different computers.
-          </p>
-        </div>
-        <div class="rounded-xl p-4 bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-200/70 dark:border-zinc-700/80">
-          <div class="font-semibold text-zinc-900 dark:text-zinc-100 mb-1.5">Trust &amp; Isolation Boundaries</div>
-          <p class="text-zinc-600 dark:text-zinc-400 leading-relaxed">
-            Strict CSP (<code>script-src 'self'</code>, <code>connect-src 'self'</code>, <code>object-src 'none'</code>), local <code>vendor/</code> bundles, <code>^[a-zA-Z0-9._-]+$</code> shell-injection guard, and local <code>IndexedDB</code> RSA keys (deletable via <strong>Clear ADB Keys</strong>).
-          </p>
-        </div>
-      </div>
-    </section>
-
     <!-- Full-Width Package Explorer + Integrated Selection Action Bar -->
     <section class="bg-white/95 dark:bg-zinc-900/95 backdrop-blur rounded-2xl border border-zinc-200/80 dark:border-zinc-800 flex flex-col overflow-hidden">
 
@@ -413,7 +359,7 @@
             <button data-footer-tab="restorable" class="text-left text-zinc-700 dark:text-zinc-300 hover:text-[#D9480F] dark:hover:text-orange-400 font-medium transition cursor-pointer" type="button">Rollback</button>
             <button data-footer-tab="all" class="text-left text-zinc-700 dark:text-zinc-300 hover:text-[#D9480F] dark:hover:text-orange-400 font-medium transition cursor-pointer" type="button">All Apps</button>
             <button id="btn-footer-device" class="text-left text-zinc-700 dark:text-zinc-300 hover:text-[#D9480F] dark:hover:text-orange-400 font-medium transition cursor-pointer" type="button">Device Info</button>
-            <button id="btn-footer-arch" class="text-left text-zinc-700 dark:text-zinc-300 hover:text-[#D9480F] dark:hover:text-orange-400 font-medium transition cursor-pointer" type="button">Architecture</button>
+            <a href="architecture.html" class="text-left text-zinc-700 dark:text-zinc-300 hover:text-[#D9480F] dark:hover:text-orange-400 font-medium transition">Architecture</a>
             <button id="btn-footer-console" class="text-left text-zinc-700 dark:text-zinc-300 hover:text-[#D9480F] dark:hover:text-orange-400 font-medium transition cursor-pointer" type="button">ADB Console</button>
           </div>
 
