@@ -56,7 +56,6 @@ const els = {
   metricStorageSub: document.getElementById("metric-storage-sub"),
   metricRam: document.getElementById("metric-ram"),
   metricDetected: document.getElementById("metric-detected"),
-  metricRestorable: document.getElementById("metric-restorable"),
   metricTotalPkgs: document.getElementById("metric-total-pkgs"),
   metricRecCount: document.getElementById("metric-rec-count"),
   statStorageFree: document.getElementById("stat-storage-free"),
@@ -82,8 +81,6 @@ const els = {
 
   selectedCount: document.getElementById("selected-count"),
   selectedImpact: document.getElementById("selected-impact"),
-  queueScopeBadge: document.getElementById("queue-scope-badge"),
-  queueCommandPeek: document.getElementById("queue-command-peek"),
   bgCanvas: document.getElementById("bg-motion-canvas"),
 
   confirmModal: document.getElementById("confirm-modal"),
@@ -289,7 +286,6 @@ function updateMetrics() {
   if (els.metricStorageUnit) els.metricStorageUnit.textContent = totalStorage.unit;
   els.metricRam.textContent = formatSizeText(m.totalRamMb);
   els.metricDetected.textContent = m.detectedCount;
-  els.metricRestorable.textContent = m.restorableCount;
   els.metricRecCount.textContent = m.recCount;
   els.metricStorageSub.textContent = `~${formatSizeText(m.selectedStorageMb)} selected`;
 
@@ -322,24 +318,6 @@ function updateMetrics() {
   } else {
     els.selectedImpact.textContent = `~${formatSizeText(m.selectedStorageMb)} storage, ~${formatSizeText(m.selectedRamMb)} RAM`;
     els.btnPreviewLabel.textContent = "Preview";
-  }
-
-  if (els.queueScopeBadge) {
-    els.queueScopeBadge.textContent =
-      session.activeTab === "restorable" ? "Restore · User 0" : "User 0 · Reversible";
-  }
-  if (els.queueCommandPeek) {
-    const ids = Array.from(session.selectedIds);
-    if (ids.length === 0) {
-      els.queueCommandPeek.innerHTML = `<span class="text-zinc-400">Select packages from the list to stage ADB commands.</span>`;
-    } else {
-      const plan = getActiveActionPlan();
-      const previewLines = ids.slice(0, 2).map((id) => `<div>$ ${escapeHtml(plan.buildCommand(id))}</div>`);
-      if (ids.length > 2) {
-        previewLines.push(`<div class="text-orange-300 font-sans font-medium">+${ids.length - 2} more queued</div>`);
-      }
-      els.queueCommandPeek.innerHTML = previewLines.join("");
-    }
   }
   syncSelectAllCheckbox();
 }
