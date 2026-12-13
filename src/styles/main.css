@@ -92,6 +92,11 @@ code {
   font-size: 0.85em;
 }
 
+footer code {
+  background: #27272a;
+  color: #fdba74;
+}
+
 /* Log colors */
 .log-line {
   line-height: 1.45;

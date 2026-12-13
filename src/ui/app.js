@@ -94,6 +94,10 @@ const els = {
 
   privacyModal: document.getElementById("privacy-modal"),
   btnPrivacy: document.getElementById("btn-privacy"),
+  btnSecurityPolicy: document.getElementById("btn-security-policy"),
+  btnLicenses: document.getElementById("btn-licenses"),
+  btnFooterGuide: document.getElementById("btn-footer-guide"),
+  btnFooterClearKeys: document.getElementById("btn-footer-clear-keys"),
   btnClosePrivacy: document.getElementById("btn-close-privacy"),
   btnOkPrivacy: document.getElementById("btn-ok-privacy"),
   btnClearLocalData: document.getElementById("btn-clear-local-data"),
@@ -735,10 +739,27 @@ els.btnGuide.addEventListener("click", () => els.guideModal.classList.remove("hi
 els.btnCloseGuide.addEventListener("click", () => els.guideModal.classList.add("hidden"));
 els.btnOkGuide.addEventListener("click", () => els.guideModal.classList.add("hidden"));
 
-els.btnPrivacy.addEventListener("click", () => els.privacyModal.classList.remove("hidden"));
-els.btnClosePrivacy.addEventListener("click", () => els.privacyModal.classList.add("hidden"));
-els.btnOkPrivacy.addEventListener("click", () => els.privacyModal.classList.add("hidden"));
-els.btnClearLocalData.addEventListener("click", () => {
+function openPolicyModal(tab = "privacy") {
+  document.querySelectorAll(".policy-tab[data-policy-tab]").forEach((btn) => {
+    const active = btn.dataset.policyTab === tab;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-selected", String(active));
+  });
+  ["privacy", "security", "licenses"].forEach((name) => {
+    const panel = document.getElementById(`policy-panel-${name}`);
+    if (!panel) return;
+    const active = name === tab;
+    panel.classList.toggle("hidden", !active);
+    panel.classList.toggle("flex", active);
+  });
+  els.privacyModal.classList.remove("hidden");
+  const dialog = els.privacyModal.firstElementChild;
+  if (dialog) {
+    runAnimation(dialog, { opacity: [0, 1], scale: [0.97, 1], duration: 170, ease: "outQuad" });
+  }
+}
+
+function clearLocalAdbKeys() {
   if (typeof indexedDB === "undefined") {
     showToast("warn", "IndexedDB is unavailable in this browser context.");
     return;
@@ -754,6 +775,19 @@ els.btnClearLocalData.addEventListener("click", () => {
   req.onblocked = () => {
     showToast("warn", "Close other tabs using Debloat Android to finish clearing local keys.");
   };
+}
+
+els.btnPrivacy.addEventListener("click", () => openPolicyModal("privacy"));
+els.btnSecurityPolicy.addEventListener("click", () => openPolicyModal("security"));
+els.btnLicenses.addEventListener("click", () => openPolicyModal("licenses"));
+els.btnFooterGuide.addEventListener("click", () => els.guideModal.classList.remove("hidden"));
+els.btnFooterClearKeys.addEventListener("click", clearLocalAdbKeys);
+els.btnClosePrivacy.addEventListener("click", () => els.privacyModal.classList.add("hidden"));
+els.btnOkPrivacy.addEventListener("click", () => els.privacyModal.classList.add("hidden"));
+els.btnClearLocalData.addEventListener("click", clearLocalAdbKeys);
+
+document.querySelectorAll(".policy-tab[data-policy-tab]").forEach((btn) => {
+  btn.addEventListener("click", () => openPolicyModal(btn.dataset.policyTab));
 });
 
 [els.confirmModal, els.guideModal, els.privacyModal].forEach((modal) => {

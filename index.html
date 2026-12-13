@@ -313,56 +313,53 @@
       <div id="adb-log" class="bg-zinc-950 text-zinc-300 rounded-xl p-3.5 font-mono text-xs max-h-44 overflow-y-auto flex flex-col gap-1"></div>
     </section>
 
-    <!-- Informative Footer -->
-    <footer class="mt-2 bg-white rounded-2xl border border-zinc-200/80 p-5 sm:p-6">
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 text-xs text-zinc-600">
-        <div class="md:col-span-5 flex flex-col gap-2">
-          <div class="flex items-center gap-2">
-            <span class="w-6 h-6 rounded-lg bg-[#F95B24] text-white grid place-items-center text-xs">
-              <i class="at-mobile-portrait" aria-hidden="true"></i>
-            </span>
-            <span class="font-display font-bold text-sm text-zinc-900">Debloat Android</span>
-            <span class="px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-700 text-[11px] font-medium">WebUSB + IndexedDB</span>
+    <!-- Modern Utility Footer -->
+    <footer class="mt-3 bg-zinc-950 text-zinc-300 rounded-2xl border border-zinc-800 p-5 sm:p-6">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5 pb-5 border-b border-zinc-800/90">
+        <div class="flex items-start gap-3 max-w-xl">
+          <div class="w-9 h-9 rounded-xl bg-[#F95B24] text-white grid place-items-center shrink-0 mt-0.5">
+            <i class="at-mobile-portrait text-lg" aria-hidden="true"></i>
           </div>
-          <p class="leading-relaxed text-zinc-600">
-            Client-side Android package manager running locally in Chrome, Edge, or Brave. All ADB commands, device metadata, and RSA keys stay on your computer with zero external CDN requests.
-          </p>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-display font-bold text-sm text-white">Debloat Android</span>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/25 text-[11px] font-medium">Local WebUSB</span>
+              <span class="px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-300 border border-zinc-700 text-[11px] font-medium">Zero External CDNs</span>
+            </div>
+            <p class="text-xs text-zinc-400 leading-relaxed mt-1.5">
+              Runs entirely in your browser over WebUSB. Package removals target user 0 (<code>pm uninstall -k --user 0</code>) without root or touching <code>/system</code>, and remain reversible in <strong>Rollback</strong> on any device.
+            </p>
+          </div>
         </div>
 
-        <div class="md:col-span-4 flex flex-col gap-1.5">
-          <div class="font-semibold text-zinc-900 uppercase tracking-wider text-[11px]">Safety &amp; Rollback</div>
-          <p class="leading-relaxed text-zinc-600">
-            Uninstalls run for user 0 (<code>pm uninstall -k --user 0</code>) without root or modifying <code>/system</code>. Restore removed apps anytime from the <strong>Rollback</strong> tab, even on another computer.
-          </p>
-          <p class="text-[11px] text-zinc-500">
-            Tip: Run <code>adb kill-server</code> if desktop ADB holds the USB interface.
-          </p>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-footer-guide" class="px-3.5 py-2 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-medium text-zinc-200 transition cursor-pointer" type="button">
+            USB Setup Guide
+          </button>
+          <button id="btn-footer-clear-keys" class="px-3.5 py-2 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-medium text-zinc-200 transition cursor-pointer" type="button">
+            Clear ADB Keys
+          </button>
+          <a href="https://github.com/abhijeetbafna/Debloat-Android" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-full bg-white hover:bg-zinc-200 text-zinc-950 text-xs font-semibold transition inline-flex items-center gap-1.5">
+            <span>GitHub</span>
+            <i class="at-arrow-up-right-circle" aria-hidden="true"></i>
+          </a>
         </div>
+      </div>
 
-        <div class="md:col-span-3 flex flex-col gap-1.5">
-          <div class="font-semibold text-zinc-900 uppercase tracking-wider text-[11px]">Project &amp; Governance</div>
-          <ul class="flex flex-col gap-1.5">
-            <li>
-              <button id="btn-privacy" class="font-semibold text-zinc-800 hover:text-[#D9480F] underline underline-offset-2 cursor-pointer" type="button">
-                Privacy &amp; Security Notice
-              </button>
-            </li>
-            <li>
-              <a href="docs/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener noreferrer" class="text-zinc-700 hover:text-zinc-900 underline underline-offset-2">
-                Open-Source Notices
-              </a>
-            </li>
-            <li>
-              <a href="SECURITY.md" target="_blank" rel="noopener noreferrer" class="text-zinc-700 hover:text-zinc-900 underline underline-offset-2">
-                Security Policy
-              </a>
-            </li>
-            <li>
-              <a href="https://github.com/abhijeetbafna/Debloat-Android" target="_blank" rel="noopener noreferrer" class="text-zinc-700 hover:text-zinc-900 underline underline-offset-2">
-                GitHub Repository
-              </a>
-            </li>
-          </ul>
+      <div class="pt-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <span class="text-zinc-400">
+          Tip: If desktop <code>adb</code> holds the USB port, run <code>adb kill-server</code> first.
+        </span>
+        <div class="flex flex-wrap items-center gap-4">
+          <button id="btn-privacy" class="text-zinc-300 hover:text-white font-medium transition cursor-pointer" type="button">
+            Privacy Policy
+          </button>
+          <button id="btn-security-policy" class="text-zinc-300 hover:text-white font-medium transition cursor-pointer" type="button">
+            Security Policy
+          </button>
+          <button id="btn-licenses" class="text-zinc-300 hover:text-white font-medium transition cursor-pointer" type="button">
+            Open-Source Licenses
+          </button>
         </div>
       </div>
     </footer>
@@ -430,47 +427,106 @@
     </div>
   </div>
 
-  <!-- Privacy & Security Notice Modal -->
-  <div id="privacy-modal" class="fixed inset-0 bg-zinc-900/40 backdrop-blur-sm grid place-items-center p-4 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="privacy-modal-title">
+  <!-- Unified In-App Policy, Security & Licenses Modal -->
+  <div id="privacy-modal" class="fixed inset-0 bg-zinc-900/50 backdrop-blur-sm grid place-items-center p-4 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="privacy-modal-title">
     <div class="bg-white rounded-2xl border border-zinc-200 shadow-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
       <div class="flex items-center justify-between px-6 py-4 border-b border-zinc-100">
         <div>
-          <h2 id="privacy-modal-title" class="font-display font-bold text-lg text-zinc-900">Privacy Policy, Security &amp; Legal Notice</h2>
-          <p class="text-[11px] text-zinc-500">Effective Date: December 7, 2026 • Client-Side Processing</p>
+          <h2 id="privacy-modal-title" class="font-display font-bold text-lg text-zinc-900">Privacy, Security &amp; Licenses</h2>
+          <p class="text-[11px] text-zinc-500">Effective Date: December 13, 2026 • 100% Client-Side Processing</p>
         </div>
-        <button id="btn-close-privacy" class="icon-circle-btn" type="button" aria-label="Close privacy notice"><i class="at-xmark-circle" aria-hidden="true"></i></button>
+        <button id="btn-close-privacy" class="icon-circle-btn" type="button" aria-label="Close policy dialog"><i class="at-xmark-circle" aria-hidden="true"></i></button>
       </div>
-      <div class="p-6 overflow-y-auto text-xs sm:text-sm text-zinc-600 flex flex-col gap-4 leading-relaxed">
-        <section>
-          <h3 class="font-semibold text-zinc-900 mb-1">1. Zero-Backend Architecture &amp; No Personal Data Collection</h3>
-          <p>Debloat Android is a client-side static web application with no backend server, database, or user accounts. Device serial numbers, manufacturer/model metadata, storage/RAM stats, package lists, and ADB commands are processed <strong>exclusively in your browser's local memory</strong> and are never transmitted to any server.</p>
-        </section>
-        <section>
-          <h3 class="font-semibold text-zinc-900 mb-1">2. Local Browser Storage (IndexedDB) &amp; Presets</h3>
-          <p>WebUSB ADB RSA authentication keys are generated locally and stored in your browser's <code>IndexedDB</code> (<code>ZeroInstallAndroidDebloater</code>) solely to persist USB debugging authorization. You can delete these keys anytime by clearing browser site data or revoking USB debugging authorizations on your phone. JSON preset export/import operates strictly on local files.</p>
-        </section>
-        <section>
-          <h3 class="font-semibold text-zinc-900 mb-1">3. No Cookies, Analytics, or Tracking</h3>
-          <p>Debloat Android sets zero HTTP cookies, uses zero analytics or telemetry scripts, and does not sell, rent, or share any personal information. It is not directed to children under 13 (or 16 in the EEA).</p>
-        </section>
-        <section>
-          <h3 class="font-semibold text-zinc-900 mb-1">4. Self-Hosted Assets &amp; Strict CSP</h3>
-          <p>All client libraries (<code>@yume-chan/adb*</code>), compiled CSS, and icon assets are bundled and served locally from this origin with a strict Content Security Policy (<code>script-src 'self'</code>, <code>connect-src 'self'</code>). No external CDN requests are made at runtime.</p>
-        </section>
-        <section>
-          <h3 class="font-semibold text-zinc-900 mb-1">5. Security Safeguards</h3>
-          <p>WebUSB requires a Secure Context (<code>https://</code> or <code>http://localhost</code>) and dual explicit consent (browser USB picker + Android RSA prompt). All package IDs are strictly validated (<code>^[a-zA-Z0-9._-]+$</code>) before constructing ADB commands, UI outputs are HTML-escaped, and all actions are non-root User 0 operations reversible via Rollback.</p>
-        </section>
-        <section class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-amber-950">
-          <h3 class="font-semibold text-amber-900 mb-1">6. Disclaimer of Warranty &amp; Limitation of Liability (Use at Your Own Risk)</h3>
-          <p>Debloat Android is provided <strong>"AS IS"</strong> without warranties of any kind. Uninstalling or disabling system/OEM packages (especially <em>Advanced</em> or <em>Expert</em> tiers) may cause app or OS instability or affect device features. You are solely responsible for reviewing commands in <strong>Preview &amp; Confirm</strong> and backing up your data. To the maximum extent permitted by law, the authors shall not be liable for any damages or data loss arising from use of this tool.</p>
-        </section>
+
+      <!-- In-App Policy Tabs -->
+      <div role="tablist" aria-label="Policy sections" class="px-6 py-2.5 bg-zinc-50 border-b border-zinc-100 flex flex-wrap gap-1.5">
+        <button class="policy-tab nav-pill active" data-policy-tab="privacy" role="tab" aria-selected="true" type="button">Privacy Policy</button>
+        <button class="policy-tab nav-pill" data-policy-tab="security" role="tab" aria-selected="false" type="button">Security Policy</button>
+        <button class="policy-tab nav-pill" data-policy-tab="licenses" role="tab" aria-selected="false" type="button">Open-Source Licenses</button>
       </div>
+
+      <div class="p-6 overflow-y-auto text-xs sm:text-sm text-zinc-600 leading-relaxed">
+        <!-- Tab 1: Privacy Policy -->
+        <div id="policy-panel-privacy" class="flex flex-col gap-4">
+          <section>
+            <h3 class="font-semibold text-zinc-900 mb-1">1. Zero-Backend Architecture &amp; No Data Collection</h3>
+            <p>Debloat Android is a static, client-side web application with no backend server, cloud database, or user accounts. Your device serial number, model, Android version, storage/RAM metrics, package lists, and ADB command outputs stay exclusively in your browser's local memory and are never transmitted over the network.</p>
+          </section>
+          <section>
+            <h3 class="font-semibold text-zinc-900 mb-1">2. Local Browser Storage (IndexedDB) &amp; File Handling</h3>
+            <p>To avoid re-approving USB debugging on every reconnect, <code>@yume-chan/adb-credential-web</code> generates an RSA keypair locally and stores it in <code>IndexedDB</code> (<code>ZeroInstallAndroidDebloater</code>). You can delete these keys anytime using <strong>Clear Local ADB Keys</strong> below or by revoking USB authorizations on your phone. JSON preset export/import and APK downloads run strictly locally via browser Blob APIs.</p>
+          </section>
+          <section>
+            <h3 class="font-semibold text-zinc-900 mb-1">3. Zero Cookies, Analytics, or External CDNs</h3>
+            <p>Debloat Android sets zero HTTP cookies, runs zero analytics or telemetry scripts, and bundles all JavaScript, CSS, and icon fonts locally under <code>vendor/</code>. Zero external network requests are made at runtime.</p>
+          </section>
+          <section>
+            <h3 class="font-semibold text-zinc-900 mb-1">4. Global Privacy Rights &amp; Children's Privacy</h3>
+            <p>Because no personal data is collected, stored, or shared on any server (GDPR, UK GDPR, CCPA/CPRA, DPDPA), all local state remains under your direct control. This technical utility is not directed at children under 13 (or 16 in the EEA).</p>
+          </section>
+          <section class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-amber-950">
+            <h3 class="font-semibold text-amber-900 mb-1">5. Warranty Disclaimer &amp; Limitation of Liability</h3>
+            <p>Debloat Android is provided <strong>"AS IS"</strong> without warranties of any kind. Removing or disabling system/OEM packages (especially <em>Advanced</em> or <em>Expert</em> tiers) may affect device features or stability. You are responsible for reviewing commands in <strong>Preview &amp; Confirm</strong> before execution.</p>
+          </section>
+        </div>
+
+        <!-- Tab 2: Security Policy -->
+        <div id="policy-panel-security" class="hidden flex-col gap-4">
+          <section>
+            <h3 class="font-semibold text-zinc-900 mb-1">1. WebUSB Secure Context &amp; Dual Consent</h3>
+            <p>Browser security restricts WebUSB to <code>https://</code> or <code>http://localhost</code>. Every hardware session requires explicit dual consent: selecting the device in the browser's USB picker and tapping <strong>Allow USB debugging</strong> on your phone screen.</p>
+          </section>
+          <section>
+            <h3 class="font-semibold text-zinc-900 mb-1">2. Strict Content Security Policy &amp; Input Validation</h3>
+            <p>The page enforces <code>default-src 'self'</code>, <code>script-src 'self'</code>, <code>connect-src 'self'</code>, <code>object-src 'none'</code>, and <code>referrer: no-referrer</code>. All package identifiers are validated against <code>^[a-zA-Z0-9._-]+$</code> before constructing ADB commands or importing presets. JSON preset imports enforce a 1 MB size limit and strip <code>__proto__</code>, <code>constructor</code>, and <code>prototype</code> keys, and all dynamic UI strings are HTML-escaped.</p>
+          </section>
+          <section>
+            <h3 class="font-semibold text-zinc-900 mb-1">3. Non-Root User 0 Scope &amp; Rollback</h3>
+            <p>Debloat Android never requires root and never modifies the read-only <code>/system</code> partition. Removals use <code>pm uninstall -k --user 0</code> or <code>pm disable-user --user 0</code>, and uninstalled packages remain recoverable via the <strong>Rollback</strong> tab (<code>cmd package install-existing</code>).</p>
+          </section>
+          <section class="bg-zinc-50 border border-zinc-200 rounded-xl p-3.5">
+            <h3 class="font-semibold text-zinc-900 mb-1">4. Supported Versions &amp; Vulnerability Reporting</h3>
+            <p>The <code>main</code> branch is actively supported. Please report security vulnerabilities privately via <strong>GitHub Private Vulnerability Reporting</strong> (Security → Advisories → Report a vulnerability) rather than opening a public issue.</p>
+            <ul class="list-disc pl-5 mt-2 flex flex-col gap-1 text-xs text-zinc-600">
+              <li><strong>Initial acknowledgment:</strong> within 48 hours</li>
+              <li><strong>Triage &amp; severity assessment:</strong> within 7 days</li>
+              <li><strong>Remediation target:</strong> Critical/High within 7 days, Medium within 30 days</li>
+            </ul>
+          </section>
+        </div>
+
+        <!-- Tab 3: Open-Source Licenses -->
+        <div id="policy-panel-licenses" class="hidden flex-col gap-4">
+          <p>Debloat Android bundles the following open-source packages locally in <code>vendor/</code>. All listed packages are used under the <strong>MIT License</strong>.</p>
+          <div class="border border-zinc-200 rounded-xl overflow-hidden">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-zinc-50 text-zinc-600 border-b border-zinc-200">
+                <tr>
+                  <th class="px-3 py-2 font-semibold">Package</th>
+                  <th class="px-3 py-2 font-semibold">Version</th>
+                  <th class="px-3 py-2 font-semibold">License</th>
+                  <th class="px-3 py-2 font-semibold">Purpose</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-zinc-100">
+                <tr><td class="px-3 py-2 font-mono text-zinc-800">@yume-chan/adb</td><td class="px-3 py-2">2.1.0</td><td class="px-3 py-2">MIT</td><td class="px-3 py-2">WebUSB ADB protocol &amp; sync</td></tr>
+                <tr><td class="px-3 py-2 font-mono text-zinc-800">@yume-chan/adb-daemon-webusb</td><td class="px-3 py-2">2.1.0</td><td class="px-3 py-2">MIT</td><td class="px-3 py-2">Browser WebUSB transport</td></tr>
+                <tr><td class="px-3 py-2 font-mono text-zinc-800">@yume-chan/adb-credential-web</td><td class="px-3 py-2">2.1.0</td><td class="px-3 py-2">MIT</td><td class="px-3 py-2">Local IndexedDB RSA key storage</td></tr>
+                <tr><td class="px-3 py-2 font-mono text-zinc-800">animejs</td><td class="px-3 py-2">4.x</td><td class="px-3 py-2">MIT</td><td class="px-3 py-2">UI transition animations</td></tr>
+                <tr><td class="px-3 py-2 font-mono text-zinc-800">tailwindcss</td><td class="px-3 py-2">4.3.5</td><td class="px-3 py-2">MIT</td><td class="px-3 py-2">Compiled static utility CSS</td></tr>
+                <tr><td class="px-3 py-2 font-mono text-zinc-800">@vectopus/atlas-icons</td><td class="px-3 py-2">0.0.7</td><td class="px-3 py-2">MIT</td><td class="px-3 py-2">Local icon font &amp; styles</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <section class="bg-zinc-50 border border-zinc-200 rounded-xl p-3.5 text-xs text-zinc-600">
+            <div class="font-semibold text-zinc-900 mb-1">MIT License Summary</div>
+            <p>Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files, to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, subject to preserving the above copyright and permission notices. The software is provided "AS IS", without warranty of any kind.</p>
+          </section>
+        </div>
+      </div>
+
       <div class="flex flex-wrap items-center justify-between gap-2 px-6 py-4 border-t border-zinc-100 bg-zinc-50">
-        <div class="flex items-center gap-3">
-          <a href="docs/PRIVACY_AND_SECURITY.md" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-zinc-600 hover:text-zinc-900 underline underline-offset-2">View Full Policy</a>
-          <a href="docs/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-zinc-600 hover:text-zinc-900 underline underline-offset-2">Licenses</a>
-        </div>
+        <span class="text-[11px] text-zinc-500">All policies are viewable offline inside the app.</span>
         <div class="flex items-center gap-2">
           <button id="btn-clear-local-data" class="px-3.5 py-2 rounded-full bg-red-50 border border-red-200 text-red-700 hover:bg-red-100 text-xs font-semibold cursor-pointer" type="button">Clear Local ADB Keys</button>
           <button id="btn-ok-privacy" class="px-5 py-2 rounded-full bg-[#18181B] text-white text-xs font-semibold cursor-pointer" type="button">Close</button>
