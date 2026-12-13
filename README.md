@@ -82,6 +82,7 @@ Debloat Android never requires root and never modifies the read-only `/system` p
 └── vendor/
     ├── adb.bundle.js            # Bundled @yume-chan/adb* WebUSB runtime
     ├── anime.bundle.js          # Bundled animejs animation helper
+    ├── zdog.bundle.js           # Bundled Zdog 3D isometric vector engine
     ├── tailwind.css             # Compiled static Tailwind CSS
     └── atlas-icons/             # Local icon font and CSS
 ```

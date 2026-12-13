@@ -72,44 +72,17 @@
           </p>
         </div>
 
-        <!-- Isometric Layered Phone & Browser SVG (animated via animejs) -->
-        <div class="lg:col-span-5 flex items-center justify-center">
-          <svg id="hero-iso-svg" viewBox="0 0 360 270" class="w-full max-w-[340px] h-auto overflow-visible" aria-hidden="true">
-            <!-- Base Shadow -->
-            <polygon points="180,252 310,188 180,124 50,188" fill="currentColor" class="text-zinc-900/5 dark:text-black/40" />
-            <!-- Layer 1: System Partition (Protected) -->
-            <g class="iso-layer" data-layer="1">
-              <polygon points="180,236 295,180 180,124 65,180" fill="#E4E4E7" class="dark:fill-zinc-800" stroke="#A1A1AA" stroke-width="1.2" />
-              <polygon points="65,180 180,236 180,248 65,192" fill="#D4D4D8" class="dark:fill-zinc-900" />
-              <polygon points="295,180 180,236 180,248 295,192" fill="#A1A1AA" class="dark:fill-zinc-950" />
-              <text x="180" y="198" text-anchor="middle" font-size="10" font-weight="700" fill="#3F3F46" class="dark:fill-zinc-200">/system (Locked)</text>
-            </g>
-            <!-- Layer 2: User 0 Profile (Safe Scope) -->
-            <g class="iso-layer" data-layer="2">
-              <polygon points="180,174 295,118 180,62 65,118" fill="#FFEDD5" class="dark:fill-orange-950/90" stroke="#F95B24" stroke-width="1.5" />
-              <polygon points="65,118 180,174 180,185 65,129" fill="#FDBA74" class="dark:fill-orange-900/80" />
-              <polygon points="295,118 180,174 180,185 295,129" fill="#FB923C" class="dark:fill-orange-950" />
-              <text x="180" y="136" text-anchor="middle" font-size="10" font-weight="700" fill="#9A3412" class="dark:fill-orange-200">User 0 Apps (Reversible)</text>
-            </g>
-            <!-- Layer 3: Browser WebUSB Control -->
-            <g class="iso-layer" data-layer="3">
-              <polygon points="180,112 280,63 180,14 80,63" fill="#18181B" class="dark:fill-zinc-100" stroke="#F95B24" stroke-width="1.5" />
-              <polygon points="80,63 180,112 180,121 80,72" fill="#27272A" class="dark:fill-zinc-300" />
-              <polygon points="280,63 180,112 180,121 280,72" fill="#09090B" class="dark:fill-zinc-400" />
-              <text x="180" y="67" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF" class="dark:fill-zinc-900">Browser WebUSB</text>
-            </g>
-            <!-- Floating App Cubes -->
-            <g class="iso-cube">
-              <polygon points="315,74 335,64 315,54 295,64" fill="#F95B24" />
-              <polygon points="295,64 315,74 315,92 295,82" fill="#EA580C" />
-              <polygon points="335,64 315,74 315,92 335,82" fill="#9A3412" />
-            </g>
-            <g class="iso-cube">
-              <polygon points="45,88 63,79 45,70 27,79" fill="#38BDF8" />
-              <polygon points="27,79 45,88 45,104 27,95" fill="#0284C7" />
-              <polygon points="63,79 45,88 45,104 63,95" fill="#0369A1" />
-            </g>
-          </svg>
+        <!-- Interactive Zdog 3D Isometric Stack (Drag to Rotate) -->
+        <div class="lg:col-span-5 flex flex-col items-center gap-3">
+          <div class="w-full max-w-[360px] rounded-2xl bg-zinc-50/80 dark:bg-zinc-950/60 border border-zinc-200/70 dark:border-zinc-800 p-2 relative">
+            <canvas id="hero-canvas" class="w-full h-[240px] block cursor-grab active:cursor-grabbing" aria-label="Interactive 3D isometric Android User 0 architecture model"></canvas>
+            <span class="absolute top-2.5 right-3 text-[10px] font-medium text-zinc-400 dark:text-zinc-500 pointer-events-none select-none">Drag to rotate 3D</span>
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-3 text-[11px] font-medium text-zinc-600 dark:text-zinc-300">
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-zinc-900 dark:bg-zinc-200"></span>Browser WebUSB</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#F95B24]"></span>User 0 (Reversible)</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-zinc-400 dark:bg-zinc-600"></span>/system (Locked)</span>
+          </div>
         </div>
       </div>
 
@@ -220,9 +193,21 @@
         <button class="flow-btn nav-pill" data-flow="apk" type="button">4. Backup APK</button>
       </div>
 
-      <!-- Isometric 2.5D Stage -->
+      <!-- Isometric 2.5D Stage (Zdog 3D + Non-Overlapping HUD) -->
       <div class="rounded-2xl bg-[#F8FAFC] dark:bg-zinc-950/90 border border-zinc-200/80 dark:border-zinc-800 overflow-hidden relative">
-        <canvas id="flow-canvas" class="w-full h-[340px] block" aria-label="Isometric animated architecture storyboard"></canvas>
+        <!-- Non-overlapping Top HUD Bar inside stage -->
+        <div class="px-4 pt-3 pb-1 flex items-center justify-between gap-2 text-[11px]">
+          <span id="flow-scene-badge" class="px-2.5 py-1 rounded-full bg-orange-500/10 text-[#D9480F] dark:text-orange-300 font-semibold border border-orange-500/20">
+            Scene 1/4 · USB Handshake
+          </span>
+          <span class="text-zinc-400 dark:text-zinc-500 font-medium select-none">Drag 3D scene to inspect</span>
+        </div>
+
+        <canvas id="flow-canvas" class="w-full h-[310px] block cursor-grab active:cursor-grabbing" aria-label="Interactive 3D isometric architecture storyboard"></canvas>
+
+        <!-- Clean Non-overlapping Legend Strip -->
+        <div id="flow-legend" class="px-4 py-2.5 border-t border-zinc-200/60 dark:border-zinc-800/80 bg-white/60 dark:bg-zinc-900/60 flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-[11px] font-medium text-zinc-600 dark:text-zinc-300"></div>
+
         <!-- Video Progress Scrubber -->
         <div class="h-1 w-full bg-zinc-200/80 dark:bg-zinc-800">
           <div id="flow-progress-bar" class="h-full bg-[#F95B24] transition-none" style="width: 0%"></div>
