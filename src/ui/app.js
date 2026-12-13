@@ -82,12 +82,8 @@ const els = {
 
   selectedCount: document.getElementById("selected-count"),
   selectedImpact: document.getElementById("selected-impact"),
-  queueCoveragePct: document.getElementById("queue-coverage-pct"),
-  queueCoverageBar: document.getElementById("queue-coverage-bar"),
-  queueRecCount: document.getElementById("queue-rec-count"),
-  queueAdvCount: document.getElementById("queue-adv-count"),
-  queueExpCount: document.getElementById("queue-exp-count"),
-  queueScopeNote: document.getElementById("queue-scope-note"),
+  queueScopeBadge: document.getElementById("queue-scope-badge"),
+  queueCommandPeek: document.getElementById("queue-command-peek"),
   bgCanvas: document.getElementById("bg-motion-canvas"),
 
   confirmModal: document.getElementById("confirm-modal"),
@@ -328,31 +324,22 @@ function updateMetrics() {
     els.btnPreviewLabel.textContent = "Preview";
   }
 
-  let qRec = 0;
-  let qAdv = 0;
-  let qExp = 0;
-  const visibleMap = new Map(session.getVisibleItems({ ignoreBrand: true }).map((i) => [i.id, i]));
-  for (const id of session.selectedIds) {
-    const item = visibleMap.get(id);
-    if (!item || item.safety === "recommended") qRec++;
-    else if (item.safety === "expert") qExp++;
-    else qAdv++;
+  if (els.queueScopeBadge) {
+    els.queueScopeBadge.textContent =
+      session.activeTab === "restorable" ? "Restore · User 0" : "User 0 · Reversible";
   }
-  const denom = session.activeTab === "restorable" ? m.restorableCount : session.activeTab === "all" ? m.totalInstalledCount : m.detectedCount;
-  const covPct = denom > 0 ? Math.min(100, Math.round((m.selectedCount / denom) * 100)) : 0;
-  if (els.queueCoveragePct) {
-    els.queueCoveragePct.textContent =
-      session.activeTab === "restorable" ? `${covPct}% of restorable` : `${covPct}% of detected`;
-  }
-  if (els.queueCoverageBar) els.queueCoverageBar.style.width = `${covPct}%`;
-  if (els.queueRecCount) els.queueRecCount.textContent = qRec;
-  if (els.queueAdvCount) els.queueAdvCount.textContent = qAdv;
-  if (els.queueExpCount) els.queueExpCount.textContent = qExp;
-  if (els.queueScopeNote) {
-    els.queueScopeNote.textContent =
-      session.activeTab === "restorable"
-        ? "Action: cmd package install-existing"
-        : "Scope: User 0 (non-root, reversible)";
+  if (els.queueCommandPeek) {
+    const ids = Array.from(session.selectedIds);
+    if (ids.length === 0) {
+      els.queueCommandPeek.innerHTML = `<span class="text-zinc-400">Select packages from the list to stage ADB commands.</span>`;
+    } else {
+      const plan = getActiveActionPlan();
+      const previewLines = ids.slice(0, 2).map((id) => `<div>$ ${escapeHtml(plan.buildCommand(id))}</div>`);
+      if (ids.length > 2) {
+        previewLines.push(`<div class="text-orange-300 font-sans font-medium">+${ids.length - 2} more queued</div>`);
+      }
+      els.queueCommandPeek.innerHTML = previewLines.join("");
+    }
   }
   syncSelectAllCheckbox();
 }
@@ -750,22 +737,22 @@ function initAmbientBackground() {
 
     const blobs = [
       {
-        x: width * (0.18 + 0.06 * Math.sin(t * 0.8)),
-        y: height * (0.22 + 0.05 * Math.cos(t * 0.7)),
-        r: Math.max(width, height) * 0.36,
-        color: isDark ? "rgba(249, 91, 36, 0.075)" : "rgba(249, 91, 36, 0.055)",
+        x: width * (0.16 + 0.08 * Math.sin(t * 0.8)),
+        y: height * (0.20 + 0.07 * Math.cos(t * 0.7)),
+        r: Math.max(width, height) * 0.42,
+        color: isDark ? "rgba(249, 91, 36, 0.16)" : "rgba(249, 91, 36, 0.14)",
       },
       {
-        x: width * (0.82 + 0.05 * Math.cos(t * 0.6)),
-        y: height * (0.28 + 0.06 * Math.sin(t * 0.9)),
-        r: Math.max(width, height) * 0.32,
-        color: isDark ? "rgba(56, 189, 248, 0.055)" : "rgba(251, 146, 60, 0.045)",
+        x: width * (0.84 + 0.06 * Math.cos(t * 0.6)),
+        y: height * (0.26 + 0.08 * Math.sin(t * 0.9)),
+        r: Math.max(width, height) * 0.38,
+        color: isDark ? "rgba(56, 189, 248, 0.12)" : "rgba(56, 189, 248, 0.12)",
       },
       {
-        x: width * (0.5 + 0.07 * Math.sin(t * 0.5)),
-        y: height * (0.82 + 0.04 * Math.cos(t * 0.6)),
-        r: Math.max(width, height) * 0.34,
-        color: isDark ? "rgba(161, 161, 170, 0.045)" : "rgba(148, 163, 184, 0.065)",
+        x: width * (0.5 + 0.08 * Math.sin(t * 0.5)),
+        y: height * (0.80 + 0.06 * Math.cos(t * 0.6)),
+        r: Math.max(width, height) * 0.40,
+        color: isDark ? "rgba(251, 146, 60, 0.10)" : "rgba(251, 191, 36, 0.11)",
       },
     ];
 
@@ -779,8 +766,8 @@ function initAmbientBackground() {
       ctx.fill();
     }
 
-    const dotColor = isDark ? "rgba(255, 255, 255, 0.14)" : "rgba(24, 24, 27, 0.09)";
-    const lineColor = isDark ? "rgba(255, 255, 255, 0.045)" : "rgba(24, 24, 27, 0.035)";
+    const dotColor = isDark ? "rgba(255, 255, 255, 0.22)" : "rgba(24, 24, 27, 0.14)";
+    const lineColor = isDark ? "rgba(255, 255, 255, 0.08)" : "rgba(24, 24, 27, 0.06)";
 
     for (const p of particles) {
       p.x = (p.x + p.vx + 1) % 1;
