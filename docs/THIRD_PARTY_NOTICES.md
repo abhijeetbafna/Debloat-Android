@@ -1,6 +1,6 @@
 # Third-Party Open-Source Notices
 
-DebloatOS bundles or serves the following open-source packages locally in `vendor/`:
+Debloat Android bundles or serves the following open-source packages locally in `vendor/`:
 
 | Package | Version | License | Purpose |
 | ------- | ------- | ------- | ------- |

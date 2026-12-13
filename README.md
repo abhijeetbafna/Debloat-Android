@@ -1,6 +1,6 @@
-# DebloatOS
+# Debloat Android
 
-DebloatOS is a browser-based Android debloater that runs over WebUSB. It lets you inspect, uninstall, disable, or restore preinstalled apps on an Android phone from Chrome, Edge, or Brave without installing desktop ADB (`platform-tools`), Node.js, or Python on the host machine.
+Debloat Android is a browser-based Android debloater that runs over WebUSB. It lets you inspect, uninstall, disable, or restore preinstalled apps on an Android phone from Chrome, Edge, or Brave without installing desktop ADB (`platform-tools`), Node.js, or Python on the host machine.
 
 All code, styles, icons, and WebUSB ADB libraries are served from this repository. Nothing is sent to a backend server, and no external CDN scripts are loaded at runtime.
 
@@ -26,7 +26,7 @@ If you do not have a phone plugged in, click **Try Demo** in the top bar to load
 ## How It Works
 
 1. **Connect:** Click **Connect USB**, pick your phone in the browser's USB prompt, and tap **Allow** on the phone's RSA debugging prompt. Your browser stores the generated RSA keypair in local `IndexedDB` (`ZeroInstallAndroidDebloater`) so you do not have to re-approve on every reconnect.
-2. **Scan:** DebloatOS runs `pm list packages` and `pm list packages -u` over WebUSB, along with `df -k /data` and `cat /proc/meminfo` for free storage and RAM.
+2. **Scan:** Debloat Android runs `pm list packages` and `pm list packages -u` over WebUSB, along with `df -k /data` and `cat /proc/meminfo` for free storage and RAM.
 3. **Filter and Select:** Browse detected bloatware in **Dashboard**, previously removed apps in **Rollback**, or every package on the device in **All Apps**. You can filter by brand, safety tier, or search text, or click **Select Safe** to select all visible `Recommended` packages.
 4. **Preview and Run:** Click **Preview** to review the exact `adb shell` commands before anything runs on the phone:
    - **Uninstall for User 0:** `pm uninstall -k --user 0 <package>`
@@ -40,7 +40,7 @@ If you do not have a phone plugged in, click **Try Demo** in the top bar to load
 - **Advanced:** OEM features (such as Bixby, Game Optimizing Service, or Samsung Cloud) that are safe to remove only if you do not use them.
 - **Expert:** Packages that other apps or system flows may depend on. Review carefully before removing.
 
-DebloatOS never requires root and never modifies the read-only `/system` partition. Removing a package for user 0 hides it from your user profile and stops it from running, and a factory reset restores all system apps.
+Debloat Android never requires root and never modifies the read-only `/system` partition. Removing a package for user 0 hides it from your user profile and stops it from running, and a factory reset restores all system apps.
 
 ## Security Model
 

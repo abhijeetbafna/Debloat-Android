@@ -606,7 +606,7 @@ els.btnClearLocalData.addEventListener("click", () => {
     showToast("error", "Could not delete local IndexedDB keys.");
   };
   req.onblocked = () => {
-    showToast("warn", "Close other tabs using DebloatOS to finish clearing local keys.");
+    showToast("warn", "Close other tabs using Debloat Android to finish clearing local keys.");
   };
 });
 
@@ -667,7 +667,7 @@ els.inputImportJson.addEventListener("change", async (e) => {
   }
 });
 
-appendLog("info", "DebloatOS initialized. Local WebUSB mode ready.");
+appendLog("info", "Debloat Android initialized. Local WebUSB mode ready.");
 
 watchWebUsbDevices((devices) => {
   if (devices.length > 0 && !activeClient && !busy) {
