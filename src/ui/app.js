@@ -1,7 +1,7 @@
 import { animate, stagger } from "../../vendor/anime.bundle.js";
 import { DemoAdbClient, WebUsbAdbClient, isWebUsbSupported, watchWebUsbDevices } from "../adb/client.js";
 import { ADB_CREDENTIAL_DB_NAME, MAX_PRESET_BYTES } from "../domain/constants.js";
-import { DebloatSession, getAvailableBrands, getOemGuidance, resolveActionPlan } from "../domain/session.js";
+import { DebloatSession, getOemGuidance, resolveActionPlan } from "../domain/session.js";
 
 const prefersReducedMotion = () =>
   typeof window !== "undefined" &&
@@ -23,6 +23,11 @@ let busy = false;
 const els = {
   webusbWarning: document.getElementById("webusb-warning"),
   oemInsightText: document.getElementById("oem-insight-text"),
+  btnThemeToggle: document.getElementById("btn-theme-toggle"),
+  iconSun: document.getElementById("icon-sun"),
+  iconMoon: document.getElementById("icon-moon"),
+  footerStatusDot: document.getElementById("footer-status-dot"),
+  footerSessionStatus: document.getElementById("footer-session-status"),
   btnConnect: document.getElementById("btn-connect"),
   btnDemo: document.getElementById("btn-demo"),
   btnDisconnect: document.getElementById("btn-disconnect"),
@@ -141,12 +146,40 @@ function escapeHtml(str) {
     .replace(/'/g, "&#39;");
 }
 
-function initBrandFilter() {
-  for (const brand of getAvailableBrands()) {
+function applyTheme(dark) {
+  document.documentElement.classList.toggle("dark", dark);
+  els.iconSun?.classList.toggle("hidden", !dark);
+  els.iconMoon?.classList.toggle("hidden", dark);
+  els.btnThemeToggle?.setAttribute("aria-pressed", String(dark));
+}
+
+function initTheme() {
+  let saved = null;
+  try {
+    saved = localStorage.getItem("debloat-theme");
+  } catch {
+    // ignore storage errors
+  }
+  const prefersDark = window.matchMedia?.("(prefers-color-scheme: dark)").matches;
+  applyTheme(saved ? saved === "dark" : Boolean(prefersDark));
+}
+
+function updatePublisherFilter() {
+  const publishers = session.getAvailablePublishers();
+  const prev = session.brandFilter;
+  els.filterBrand.innerHTML = `<option value="all">All Publishers</option>`;
+  for (const pub of publishers) {
     const opt = document.createElement("option");
-    opt.value = brand;
-    opt.textContent = brand;
+    opt.value = pub;
+    opt.textContent = pub;
     els.filterBrand.appendChild(opt);
+  }
+  els.filterBrand.disabled = publishers.length === 0;
+  if (prev !== "all" && publishers.includes(prev)) {
+    els.filterBrand.value = prev;
+  } else {
+    session.brandFilter = "all";
+    els.filterBrand.value = "all";
   }
 }
 
@@ -160,16 +193,16 @@ function renderCategoryBars(totals) {
       const isPeak = t.mb > 0 && t.key === peakKey;
       const barBg =
         t.mb === 0
-          ? "bg-zinc-100"
+          ? "bg-zinc-100 dark:bg-zinc-800"
           : isPeak
             ? "bg-[#F95B24]"
-            : "bg-orange-300";
+            : "bg-orange-300 dark:bg-orange-400/80";
       const valLabel = t.mb > 0 ? `${t.mb}` : "";
       return `
         <div class="flex flex-col items-center gap-1 h-full justify-end" title="${escapeHtml(t.key)}: ~${escapeHtml(t.mb)} MB">
-          <span class="text-[10px] font-semibold text-zinc-600 tabular-nums leading-none h-3">${escapeHtml(valLabel)}</span>
+          <span class="text-[10px] font-semibold text-zinc-600 dark:text-zinc-300 tabular-nums leading-none h-3">${escapeHtml(valLabel)}</span>
           <div class="cat-bar w-full rounded-md ${barBg} origin-bottom" style="height: ${pct}%"></div>
-          <span class="text-[10px] font-medium text-zinc-500">${escapeHtml(t.label)}</span>
+          <span class="text-[10px] font-medium text-zinc-500 dark:text-zinc-400">${escapeHtml(t.label)}</span>
         </div>
       `;
     })
@@ -190,7 +223,7 @@ function renderBreakdownBar(detectedCount, recCount, advCount, expCount) {
   els.countExp.textContent = expCount;
 
   if (detectedCount === 0) {
-    els.scanBreakdownBar.innerHTML = `<div class="h-full w-full bg-zinc-100"></div>`;
+    els.scanBreakdownBar.innerHTML = `<div class="h-full w-full bg-zinc-100 dark:bg-zinc-800"></div>`;
     return;
   }
 
@@ -272,12 +305,12 @@ function renderPackageList() {
     els.explorerVisibleCount.textContent = "";
     syncSelectAllCheckbox();
     els.packageList.innerHTML = `
-      <div class="py-12 text-center text-zinc-500">
-        <div class="w-11 h-11 rounded-xl bg-orange-50 text-[#D9480F] grid place-items-center mx-auto mb-3 text-xl">
+      <div class="py-12 text-center text-zinc-500 dark:text-zinc-400">
+        <div class="w-11 h-11 rounded-xl bg-orange-50 dark:bg-orange-950/60 text-[#D9480F] dark:text-orange-400 grid place-items-center mx-auto mb-3 text-xl">
           <i class="at-mobile-portrait"></i>
         </div>
-        <div class="font-display font-semibold text-zinc-800 text-sm">No device connected</div>
-        <p class="text-xs text-zinc-600 max-w-md mx-auto mt-1">
+        <div class="font-display font-semibold text-zinc-800 dark:text-zinc-100 text-sm">No device connected</div>
+        <p class="text-xs text-zinc-600 dark:text-zinc-400 max-w-md mx-auto mt-1">
           Connect your Android phone via USB and click <strong>Connect USB</strong>, or click <strong>Try Demo</strong> to inspect a sample device.
         </p>
       </div>`;
@@ -290,12 +323,12 @@ function renderPackageList() {
 
   if (items.length === 0) {
     els.packageList.innerHTML = `
-      <div class="py-10 text-center text-zinc-500">
-        <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-700 grid place-items-center mx-auto mb-3 text-xl">
+      <div class="py-10 text-center text-zinc-500 dark:text-zinc-400">
+        <div class="w-11 h-11 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 grid place-items-center mx-auto mb-3 text-xl">
           <i class="at-check-circle"></i>
         </div>
-        <div class="font-display font-semibold text-zinc-800 text-sm">No matching packages</div>
-        <p class="text-xs text-zinc-600 mt-1">Try adjusting your search or filters, or switch tabs.</p>
+        <div class="font-display font-semibold text-zinc-800 dark:text-zinc-100 text-sm">No matching packages</div>
+        <p class="text-xs text-zinc-600 dark:text-zinc-400 mt-1">Try adjusting your search or filters, or switch tabs.</p>
       </div>`;
     return;
   }
@@ -305,20 +338,20 @@ function renderPackageList() {
     const isSelected = session.selectedIds.has(item.id);
     const row = document.createElement("label");
     row.className = `grid grid-cols-1 sm:grid-cols-12 items-center gap-3 px-3 py-2.5 cursor-pointer rounded-xl transition ${
-      isSelected ? "bg-orange-50/70" : "hover:bg-zinc-50"
+      isSelected ? "bg-orange-50/70 dark:bg-orange-950/40" : "hover:bg-zinc-50 dark:hover:bg-zinc-800/60"
     }`;
 
     const safetyDot =
       item.safety === "recommended"
-        ? `<span class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700"><span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>Recommended</span>`
+        ? `<span class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300"><span class="w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400"></span>Recommended</span>`
         : item.safety === "expert"
-          ? `<span class="inline-flex items-center gap-1.5 text-xs font-semibold text-red-700"><span class="w-1.5 h-1.5 rounded-full bg-red-600"></span>Expert</span>`
-          : `<span class="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700"><span class="w-1.5 h-1.5 rounded-full bg-amber-600"></span>Advanced</span>`;
+          ? `<span class="inline-flex items-center gap-1.5 text-xs font-semibold text-red-700 dark:text-red-300"><span class="w-1.5 h-1.5 rounded-full bg-red-600 dark:bg-red-400"></span>Expert</span>`
+          : `<span class="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700 dark:text-amber-300"><span class="w-1.5 h-1.5 rounded-full bg-amber-600 dark:bg-amber-400"></span>Advanced</span>`;
 
     const impact =
       item.estStorageMb > 0 || item.estRamMb > 0
-        ? `<div class="text-xs font-semibold text-zinc-800 tabular-nums">~${item.estStorageMb} MB</div><div class="text-[11px] text-zinc-500 tabular-nums">~${item.estRamMb} MB RAM</div>`
-        : `<div class="text-xs text-zinc-500">${escapeHtml(item.category)}</div>`;
+        ? `<div class="text-xs font-semibold text-zinc-800 dark:text-zinc-100 tabular-nums">~${item.estStorageMb} MB</div><div class="text-[11px] text-zinc-500 dark:text-zinc-400 tabular-nums">~${item.estRamMb} MB RAM</div>`
+        : `<div class="text-xs text-zinc-500 dark:text-zinc-400">${escapeHtml(item.category)}</div>`;
 
     const colMain = document.createElement("div");
     colMain.className = "sm:col-span-6 flex items-start gap-3 min-w-0";
@@ -330,7 +363,9 @@ function renderPackageList() {
     checkbox.addEventListener("change", () => {
       session.toggleSelection(item.id, checkbox.checked);
       row.classList.toggle("bg-orange-50/70", checkbox.checked);
+      row.classList.toggle("dark:bg-orange-950/40", checkbox.checked);
       row.classList.toggle("hover:bg-zinc-50", !checkbox.checked);
+      row.classList.toggle("dark:hover:bg-zinc-800/60", !checkbox.checked);
       updateMetrics();
     });
 
@@ -338,15 +373,15 @@ function renderPackageList() {
     textWrap.className = "min-w-0";
     textWrap.innerHTML = `
       <div class="flex items-baseline gap-2 flex-wrap">
-        <span class="text-sm font-semibold text-zinc-900 truncate">${escapeHtml(item.name)}</span>
-        <span class="text-[11px] font-mono text-zinc-500 truncate">${escapeHtml(item.id)}</span>
+        <span class="text-sm font-semibold text-zinc-900 dark:text-zinc-100 truncate">${escapeHtml(item.name)}</span>
+        <span class="text-[11px] font-mono text-zinc-500 dark:text-zinc-400 truncate">${escapeHtml(item.id)}</span>
       </div>
-      ${item.description ? `<div class="text-xs text-zinc-600 truncate mt-0.5">${escapeHtml(item.description)}</div>` : ""}
+      ${item.description ? `<div class="text-xs text-zinc-600 dark:text-zinc-400 truncate mt-0.5">${escapeHtml(item.description)}</div>` : ""}
     `;
     colMain.append(checkbox, textWrap);
 
     const colBrand = document.createElement("div");
-    colBrand.className = "sm:col-span-2 text-xs font-medium text-zinc-600";
+    colBrand.className = "sm:col-span-2 text-xs font-medium text-zinc-600 dark:text-zinc-300";
     colBrand.textContent = item.brand;
 
     const colImpact = document.createElement("div");
@@ -381,7 +416,7 @@ function renderDeviceInfo() {
   if (!activeClient || !session.deviceInfo) {
     els.deviceInfoTransport.textContent = "Not connected";
     els.deviceInfoGrid.innerHTML = `
-      <div class="bg-zinc-50 rounded-xl p-3 border border-zinc-100 col-span-full text-zinc-600">
+      <div class="bg-zinc-50 dark:bg-zinc-800/60 rounded-xl p-3 border border-zinc-100 dark:border-zinc-800 col-span-full text-zinc-600 dark:text-zinc-400">
         Connect a device over USB or click <strong>Try Demo</strong> to inspect hardware, OS, security patch, and memory details.
       </div>`;
     return;
@@ -410,9 +445,9 @@ function renderDeviceInfo() {
   els.deviceInfoGrid.innerHTML = entries
     .map(
       ([label, value]) => `
-        <div class="bg-zinc-50 rounded-xl p-2.5 border border-zinc-100 min-w-0">
-          <dt class="text-[11px] font-medium text-zinc-500">${escapeHtml(label)}</dt>
-          <dd class="font-semibold text-zinc-900 truncate mt-0.5 tabular-nums" title="${escapeHtml(value)}">${escapeHtml(value)}</dd>
+        <div class="bg-zinc-50 dark:bg-zinc-800/60 rounded-xl p-2.5 border border-zinc-100 dark:border-zinc-800 min-w-0">
+          <dt class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">${escapeHtml(label)}</dt>
+          <dd class="font-semibold text-zinc-900 dark:text-zinc-100 truncate mt-0.5 tabular-nums" title="${escapeHtml(value)}">${escapeHtml(value)}</dd>
         </div>
       `
     )
@@ -436,12 +471,27 @@ function updateConnectionUI(connected) {
       session.deviceInfo.manufacturer,
       session.deviceInfo.model
     );
+    if (els.footerStatusDot && els.footerSessionStatus) {
+      els.footerStatusDot.className = "w-2 h-2 rounded-full bg-emerald-500";
+      els.footerSessionStatus.textContent = activeClient?.isDemo
+        ? `Demo: ${session.deviceInfo.model}`
+        : `USB: ${session.deviceInfo.model}`;
+    }
   } else {
-    els.statusDot.className = "w-2 h-2 rounded-full bg-zinc-300 inline-block";
+    els.statusDot.className = "w-2 h-2 rounded-full bg-zinc-300 dark:bg-zinc-600 inline-block";
     els.deviceName.textContent = "No device connected";
     els.deviceMeta.textContent = "• Enable USB Debugging";
     els.oemInsightText.innerHTML =
       "Connect an Android phone via USB or click <strong>Try Demo</strong> for manufacturer-specific guidance.";
+    if (els.footerStatusDot && els.footerSessionStatus) {
+      if (!isWebUsbSupported()) {
+        els.footerStatusDot.className = "w-2 h-2 rounded-full bg-amber-500";
+        els.footerSessionStatus.textContent = "WebUSB Unavailable";
+      } else {
+        els.footerStatusDot.className = "w-2 h-2 rounded-full bg-zinc-400 dark:bg-zinc-500";
+        els.footerSessionStatus.textContent = "WebUSB Ready";
+      }
+    }
   }
   renderDeviceInfo();
 }
@@ -455,6 +505,7 @@ async function scanDevice({ rethrow = false } = {}) {
       activeClient.getDeviceStats(),
     ]);
     session.setScanResult(packages, stats);
+    updatePublisherFilter();
     updateConnectionUI(true);
     const detectedCount = session.getDetectedBloatware().length;
     appendLog(
@@ -506,6 +557,7 @@ async function disconnectClient() {
   }
   activeClient = null;
   session.reset();
+  updatePublisherFilter();
   updateConnectionUI(false);
   updateMetrics();
   renderPackageList();
@@ -621,7 +673,8 @@ async function downloadSelectedApks() {
 }
 
 // === Event Listeners ===
-initBrandFilter();
+initTheme();
+updatePublisherFilter();
 updateMetrics();
 renderDeviceInfo();
 runAnimation("#summary-cards .summary-card", {
@@ -635,6 +688,17 @@ runAnimation("#summary-cards .summary-card", {
 if (!isWebUsbSupported()) {
   els.webusbWarning.classList.remove("hidden");
 }
+updateConnectionUI(false);
+
+els.btnThemeToggle?.addEventListener("click", () => {
+  const isDark = !document.documentElement.classList.contains("dark");
+  applyTheme(isDark);
+  try {
+    localStorage.setItem("debloat-theme", isDark ? "dark" : "light");
+  } catch {
+    // ignore storage errors
+  }
+});
 
 els.btnConnect.addEventListener("click", () => {
   connectClient(new WebUsbAdbClient(appendLog));
@@ -693,6 +757,7 @@ document.querySelectorAll(".nav-pill[data-tab]").forEach((tabEl) => {
     tabEl.classList.add("active");
     tabEl.setAttribute("aria-selected", "true");
     session.setTab(tabEl.dataset.tab);
+    updatePublisherFilter();
     els.explorerTitle.textContent =
       session.activeTab === "restorable"
         ? "Removed Apps (Rollback)"
@@ -762,6 +827,9 @@ function openPolicyModal(tab = "privacy") {
 function clearLocalAdbKeys() {
   if (typeof indexedDB === "undefined") {
     showToast("warn", "IndexedDB is unavailable in this browser context.");
+    return;
+  }
+  if (typeof window !== "undefined" && !window.confirm("Delete stored local ADB RSA keys? You will need to re-approve USB debugging on your phone next time.")) {
     return;
   }
   const req = indexedDB.deleteDatabase(ADB_CREDENTIAL_DB_NAME);

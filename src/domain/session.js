@@ -50,10 +50,6 @@ const ACTION_PLANS = {
   },
 };
 
-export function getAvailableBrands() {
-  return Array.from(new Set(BLOATWARE_DB.map((b) => b.brand))).sort();
-}
-
 export function resolveActionPlan(activeTab, removalMode = "uninstall") {
   if (activeTab === "restorable") return ACTION_PLANS.restore;
   return removalMode === "disable" ? ACTION_PLANS.disable : ACTION_PLANS.uninstall;
@@ -173,7 +169,7 @@ export class DebloatSession {
       });
   }
 
-  getVisibleItems() {
+  getVisibleItems({ ignoreBrand = false } = {}) {
     let items = [];
     if (this.activeTab === "installed") items = this.getDetectedBloatware();
     else if (this.activeTab === "restorable") items = this.getRestorablePackages();
@@ -181,13 +177,27 @@ export class DebloatSession {
 
     const q = this.search.trim().toLowerCase();
     return items.filter((item) => {
-      if (this.brandFilter !== "all" && item.brand !== this.brandFilter) return false;
+      if (!ignoreBrand && this.brandFilter !== "all" && item.brand !== this.brandFilter) return false;
       if (this.safetyFilter !== "all" && item.safety !== this.safetyFilter) return false;
       if (q) {
         const hay = `${item.name} ${item.id} ${item.brand} ${item.category}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
+    });
+  }
+
+  getAvailablePublishers() {
+    let items = [];
+    if (this.activeTab === "installed") items = this.getDetectedBloatware();
+    else if (this.activeTab === "restorable") items = this.getRestorablePackages();
+    else items = this.getAllDevicePackages();
+    const synthetic = new Set(["Device", "System / User"]);
+    return Array.from(new Set(items.map((item) => item.brand))).sort((a, b) => {
+      const aSyn = synthetic.has(a);
+      const bSyn = synthetic.has(b);
+      if (aSyn !== bSyn) return aSyn ? 1 : -1;
+      return a.localeCompare(b);
     });
   }
 

@@ -1,3 +1,7 @@
+.dark {
+  color-scheme: dark;
+}
+
 body {
   font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
@@ -23,8 +27,14 @@ body {
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
+.dark .nav-pill {
+  color: #a1a1aa;
+}
+
 .nav-pill:focus-visible,
-.icon-circle-btn:focus-visible {
+.icon-circle-btn:focus-visible,
+footer button:focus-visible,
+footer a:focus-visible {
   outline: 2px solid #f95b24;
   outline-offset: 2px;
 }
@@ -34,8 +44,18 @@ body {
   background: #f4f4f5;
 }
 
+.dark .nav-pill:hover {
+  color: #fafafa;
+  background: #27272a;
+}
+
 .nav-pill.active {
   background: #18181b;
+  color: #ffffff;
+}
+
+.dark .nav-pill.active {
+  background: #f95b24;
   color: #ffffff;
 }
 
@@ -46,8 +66,12 @@ body {
   background: rgba(113, 113, 122, 0.14);
 }
 
+.dark .nav-pill .pill-count {
+  background: rgba(255, 255, 255, 0.12);
+}
+
 .nav-pill.active .pill-count {
-  background: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.22);
   color: #ffffff;
 }
 
@@ -65,10 +89,22 @@ body {
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
+.dark .icon-circle-btn {
+  background: #18181b;
+  border-color: #27272a;
+  color: #a1a1aa;
+}
+
 .icon-circle-btn:hover:not(:disabled) {
   color: #18181b;
   border-color: #d4d4d8;
   background: #fafafa;
+}
+
+.dark .icon-circle-btn:hover:not(:disabled) {
+  color: #fafafa;
+  border-color: #3f3f46;
+  background: #27272a;
 }
 
 .icon-circle-btn:disabled {
@@ -92,9 +128,9 @@ code {
   font-size: 0.85em;
 }
 
-footer code {
+.dark code {
   background: #27272a;
-  color: #fdba74;
+  color: #fb923c;
 }
 
 /* Log colors */

@@ -12,7 +12,6 @@ import {
 import { MAX_PRESET_BYTES, assertValidPackageId } from "../src/domain/constants.js";
 import {
   DebloatSession,
-  getAvailableBrands,
   getOemGuidance,
   resolveActionPlan,
 } from "../src/domain/session.js";
@@ -123,6 +122,7 @@ test("DebloatSession handles tabs, selections, filters, sorting, and metrics", a
 
   session.brandFilter = "all";
   session.safetyFilter = "all";
+  assert.deepEqual(session.getAvailablePublishers(), ["Carrier", "Google", "Samsung", "Third-Party"]);
   session.setSelectionForVisible(true);
   assert.equal(session.selectedIds.size, 25);
   session.setSelectionForVisible(false);
@@ -170,7 +170,6 @@ test("resolveActionPlan, getAvailableBrands, and getOemGuidance work consistentl
   const restorePlan = resolveActionPlan("restorable", "uninstall");
   assert.equal(restorePlan.buildCommand("com.a"), "adb shell cmd package install-existing com.a");
 
-  assert.ok(getAvailableBrands().includes("Samsung"));
   assert.match(getOemGuidance("Samsung", "S24"), /Bixby/);
   assert.match(getOemGuidance("Nothing", "Phone 2"), /Connected to Nothing Phone 2/);
 });
