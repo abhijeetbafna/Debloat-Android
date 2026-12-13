@@ -57,19 +57,61 @@
 
   <main class="relative z-10 max-w-[1120px] mx-auto px-4 sm:px-6 py-8 flex flex-col gap-10">
 
-    <!-- 10-Second Summary Hero -->
+    <!-- 10-Second Summary Hero with Isometric Illustration -->
     <section id="overview" class="bg-white/90 dark:bg-zinc-900/90 backdrop-blur rounded-3xl border border-zinc-200/80 dark:border-zinc-800 p-6 sm:p-10 flex flex-col gap-6">
-      <div class="text-xs font-bold uppercase tracking-wider text-[#D9480F] dark:text-orange-400">
-        Product Case Study
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7 flex flex-col gap-4">
+          <div class="text-xs font-bold uppercase tracking-wider text-[#D9480F] dark:text-orange-400">
+            Product Case Study
+          </div>
+          <h1 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100 leading-tight">
+            Clean up preinstalled Android bloatware in 2 minutes, straight from your browser.
+          </h1>
+          <p class="text-sm sm:text-base text-zinc-600 dark:text-zinc-300 leading-relaxed">
+            New Android phones often come with preinstalled apps and ads you cannot uninstall from Settings. Normally, fixing this requires downloading developer software and typing risky terminal commands. I built a browser tool that makes it visual, safe, and reversible for anyone.
+          </p>
+        </div>
+
+        <!-- Isometric Layered Phone & Browser SVG (animated via animejs) -->
+        <div class="lg:col-span-5 flex items-center justify-center">
+          <svg id="hero-iso-svg" viewBox="0 0 360 270" class="w-full max-w-[340px] h-auto overflow-visible" aria-hidden="true">
+            <!-- Base Shadow -->
+            <polygon points="180,252 310,188 180,124 50,188" fill="currentColor" class="text-zinc-900/5 dark:text-black/40" />
+            <!-- Layer 1: System Partition (Protected) -->
+            <g class="iso-layer" data-layer="1">
+              <polygon points="180,236 295,180 180,124 65,180" fill="#E4E4E7" class="dark:fill-zinc-800" stroke="#A1A1AA" stroke-width="1.2" />
+              <polygon points="65,180 180,236 180,248 65,192" fill="#D4D4D8" class="dark:fill-zinc-900" />
+              <polygon points="295,180 180,236 180,248 295,192" fill="#A1A1AA" class="dark:fill-zinc-950" />
+              <text x="180" y="198" text-anchor="middle" font-size="10" font-weight="700" fill="#3F3F46" class="dark:fill-zinc-200">/system (Locked)</text>
+            </g>
+            <!-- Layer 2: User 0 Profile (Safe Scope) -->
+            <g class="iso-layer" data-layer="2">
+              <polygon points="180,174 295,118 180,62 65,118" fill="#FFEDD5" class="dark:fill-orange-950/90" stroke="#F95B24" stroke-width="1.5" />
+              <polygon points="65,118 180,174 180,185 65,129" fill="#FDBA74" class="dark:fill-orange-900/80" />
+              <polygon points="295,118 180,174 180,185 295,129" fill="#FB923C" class="dark:fill-orange-950" />
+              <text x="180" y="136" text-anchor="middle" font-size="10" font-weight="700" fill="#9A3412" class="dark:fill-orange-200">User 0 Apps (Reversible)</text>
+            </g>
+            <!-- Layer 3: Browser WebUSB Control -->
+            <g class="iso-layer" data-layer="3">
+              <polygon points="180,112 280,63 180,14 80,63" fill="#18181B" class="dark:fill-zinc-100" stroke="#F95B24" stroke-width="1.5" />
+              <polygon points="80,63 180,112 180,121 80,72" fill="#27272A" class="dark:fill-zinc-300" />
+              <polygon points="280,63 180,112 180,121 280,72" fill="#09090B" class="dark:fill-zinc-400" />
+              <text x="180" y="67" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF" class="dark:fill-zinc-900">Browser WebUSB</text>
+            </g>
+            <!-- Floating App Cubes -->
+            <g class="iso-cube">
+              <polygon points="315,74 335,64 315,54 295,64" fill="#F95B24" />
+              <polygon points="295,64 315,74 315,92 295,82" fill="#EA580C" />
+              <polygon points="335,64 315,74 315,92 335,82" fill="#9A3412" />
+            </g>
+            <g class="iso-cube">
+              <polygon points="45,88 63,79 45,70 27,79" fill="#38BDF8" />
+              <polygon points="27,79 45,88 45,104 27,95" fill="#0284C7" />
+              <polygon points="63,79 45,88 45,104 63,95" fill="#0369A1" />
+            </g>
+          </svg>
+        </div>
       </div>
-
-      <h1 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100 max-w-3xl leading-tight">
-        Clean up preinstalled Android bloatware in 2 minutes, straight from your browser.
-      </h1>
-
-      <p class="text-sm sm:text-base text-zinc-600 dark:text-zinc-300 max-w-2xl leading-relaxed">
-        New Android phones often come with preinstalled apps and ads you cannot uninstall from Settings. Normally, fixing this requires downloading developer software and typing risky terminal commands. I built a browser tool that makes it visual, safe, and reversible for anyone.
-      </p>
 
       <!-- 3 Simple Highlights -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
@@ -151,24 +193,40 @@
       </div>
     </section>
 
-    <!-- Interactive Visual: How It Works -->
-    <section id="how-it-works" class="bg-white/90 dark:bg-zinc-900/90 backdrop-blur rounded-2xl border border-zinc-200/80 dark:border-zinc-800 p-5 sm:p-6 flex flex-col gap-5">
+    <!-- Isometric Video-Style Interactive Architecture -->
+    <section id="how-it-works" class="bg-white/90 dark:bg-zinc-900/90 backdrop-blur rounded-3xl border border-zinc-200/80 dark:border-zinc-800 p-5 sm:p-7 flex flex-col gap-5">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div class="text-xs font-bold uppercase tracking-wider text-[#D9480F] dark:text-orange-400">Interactive Architecture</div>
-          <h2 class="font-display text-2xl font-bold text-zinc-900 dark:text-zinc-100 mt-1">How the App Works Under the Hood</h2>
+          <div class="text-xs font-bold uppercase tracking-wider text-[#D9480F] dark:text-orange-400">Interactive Isometric Walkthrough</div>
+          <h2 class="font-display text-2xl font-bold text-zinc-900 dark:text-zinc-100 mt-1">How the App Works (Animated Storyboard)</h2>
         </div>
 
-        <div class="flex flex-wrap gap-1.5" role="group" aria-label="User workflow steps">
-          <button class="flow-btn nav-pill active" data-flow="handshake" type="button">1. Connect Phone</button>
-          <button class="flow-btn nav-pill" data-flow="scan" type="button">2. Scan Apps</button>
-          <button class="flow-btn nav-pill" data-flow="debloat" type="button">3. Remove Safely</button>
-          <button class="flow-btn nav-pill" data-flow="apk" type="button">4. Backup APK</button>
+        <!-- Video Player Controls -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-flow-play" class="px-3.5 py-1.5 rounded-full bg-[#18181B] dark:bg-[#F95B24] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition hover:opacity-90" type="button">
+            <span id="flow-play-label">Pause</span>
+          </button>
+          <button id="btn-flow-speed" class="px-3 py-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 text-xs font-semibold cursor-pointer hover:bg-zinc-200 dark:hover:bg-zinc-700 transition" type="button">
+            1x
+          </button>
         </div>
       </div>
 
-      <div class="rounded-2xl bg-zinc-50 dark:bg-zinc-950/80 border border-zinc-200/80 dark:border-zinc-800 p-4 overflow-hidden">
-        <canvas id="flow-canvas" class="w-full h-[220px] block" aria-label="Interactive system flow diagram"></canvas>
+      <!-- Scene Selector Pills -->
+      <div class="flex flex-wrap gap-1.5" role="group" aria-label="Storyboard scenes">
+        <button class="flow-btn nav-pill active" data-flow="handshake" type="button">1. Connect Phone</button>
+        <button class="flow-btn nav-pill" data-flow="scan" type="button">2. Scan Apps</button>
+        <button class="flow-btn nav-pill" data-flow="debloat" type="button">3. Remove Safely</button>
+        <button class="flow-btn nav-pill" data-flow="apk" type="button">4. Backup APK</button>
+      </div>
+
+      <!-- Isometric 2.5D Stage -->
+      <div class="rounded-2xl bg-[#F8FAFC] dark:bg-zinc-950/90 border border-zinc-200/80 dark:border-zinc-800 overflow-hidden relative">
+        <canvas id="flow-canvas" class="w-full h-[340px] block" aria-label="Isometric animated architecture storyboard"></canvas>
+        <!-- Video Progress Scrubber -->
+        <div class="h-1 w-full bg-zinc-200/80 dark:bg-zinc-800">
+          <div id="flow-progress-bar" class="h-full bg-[#F95B24] transition-none" style="width: 0%"></div>
+        </div>
       </div>
 
       <div id="flow-caption" class="text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 bg-zinc-50 dark:bg-zinc-800/50 rounded-xl px-4 py-3 border border-zinc-200/60 dark:border-zinc-700/70"></div>
