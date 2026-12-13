@@ -27,8 +27,9 @@ If you do not have a phone plugged in, click **Try Demo** in the top bar to load
 
 1. **Connect:** Click **Connect USB**, pick your phone in the browser's USB prompt, and tap **Allow** on the phone's RSA debugging prompt. Your browser stores the generated RSA keypair in local `IndexedDB` (`ZeroInstallAndroidDebloater`) so you do not have to re-approve on every reconnect.
 2. **Scan:** Debloat Android runs `pm list packages` and `pm list packages -u` over WebUSB, along with `df -k /data` and `cat /proc/meminfo` for free storage and RAM.
-3. **Filter and Select:** Browse detected bloatware in **Dashboard**, previously removed apps in **Rollback**, or every package on the device in **All Apps**. You can filter by brand, safety tier, or search text, or click **Select Safe** to select all visible `Recommended` packages.
-4. **Preview and Run:** Click **Preview** to review the exact `adb shell` commands before anything runs on the phone:
+3. **Filter and Select:** Browse detected bloatware in **Dashboard**, previously removed apps in **Rollback**, or every package on the device in **All Apps**. Click **Device Info** in the top bar to inspect model, codename, Android/SDK version, security patch, build ID, CPU ABI, kernel, battery, storage, and RAM. You can filter by brand, safety tier, or search text, or click **Select Safe** to select all visible `Recommended` packages.
+4. **Download APKs:** Select one or more installed packages and click **Download APK** to pull the package's `base.apk` over WebUSB ADB (`pm path` + ADB sync) directly to your computer.
+5. **Preview and Run:** Click **Preview** to review the exact `adb shell` commands before anything runs on the phone:
    - **Uninstall for User 0:** `pm uninstall -k --user 0 <package>`
    - **Disable Only:** `pm disable-user --user 0 <package>`
 5. **Rollback:** Switch to the **Rollback** tab, select any uninstalled package, and click **Restore** (`cmd package install-existing <package>`).
@@ -77,6 +78,7 @@ See [SECURITY.md](SECURITY.md) for vulnerability reporting and [docs/PRIVACY_AND
 │   └── core.test.mjs            # Unit tests (Node built-in test runner)
 └── vendor/
     ├── adb.bundle.js            # Bundled @yume-chan/adb* WebUSB runtime
+    ├── anime.bundle.js          # Bundled animejs animation helper
     ├── tailwind.css             # Compiled static Tailwind CSS
     └── atlas-icons/             # Local icon font and CSS
 ```

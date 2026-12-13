@@ -4,7 +4,7 @@
  * scripts or desktop ADB binaries are required.
  */
 
-import { ADB_COMMANDS, ADB_CREDENTIAL_DB_NAME } from "../domain/constants.js";
+import { ADB_COMMANDS, ADB_CREDENTIAL_DB_NAME, assertValidPackageId } from "../domain/constants.js";
 
 export function isWebUsbSupported() {
   return typeof navigator !== "undefined" && "usb" in navigator;
@@ -23,6 +23,21 @@ export function parsePackageList(raw) {
     }
   }
   return set;
+}
+
+/**
+ * Parses `pm path <pkgId>` stdout into an array of remote APK paths.
+ */
+export function parsePmPathOutput(raw) {
+  const paths = [];
+  for (const line of String(raw || "").split(/\r?\n/)) {
+    const trimmed = line.trim();
+    if (trimmed.startsWith("package:")) {
+      const p = trimmed.slice("package:".length).trim();
+      if (p) paths.push(p);
+    }
+  }
+  return paths;
 }
 
 /**
@@ -170,6 +185,34 @@ class WebUsbTransport {
     const res = await runner.spawnWaitText(command);
     return typeof res === "string" ? res : res?.stdout ?? "";
   }
+
+  async pullFile(remotePath) {
+    if (!this.adb) {
+      throw new Error("Not connected to an ADB device.");
+    }
+    const sync = await this.adb.sync();
+    try {
+      const stream = sync.read(remotePath);
+      const reader = stream.getReader();
+      const chunks = [];
+      let total = 0;
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        chunks.push(value);
+        total += value.byteLength;
+      }
+      const bytes = new Uint8Array(total);
+      let offset = 0;
+      for (const chunk of chunks) {
+        bytes.set(chunk, offset);
+        offset += chunk.byteLength;
+      }
+      return bytes;
+    } finally {
+      await sync.dispose().catch(() => {});
+    }
+  }
 }
 
 /**
@@ -232,10 +275,21 @@ export class DemoTransport {
     if (!this.connected) {
       throw new Error("Not connected to demo device.");
     }
-    if (command === "getprop ro.product.manufacturer") return "Samsung\n";
-    if (command === "getprop ro.product.model") return "Galaxy S24 (Demo)\n";
-    if (command === "getprop ro.build.version.release") return "14\n";
-    if (command === "getprop ro.build.version.sdk") return "34\n";
+    const props = {
+      "getprop ro.product.manufacturer": "Samsung\n",
+      "getprop ro.product.brand": "samsung\n",
+      "getprop ro.product.model": "Galaxy S24 (Demo)\n",
+      "getprop ro.product.device": "e1q\n",
+      "getprop ro.build.version.release": "14\n",
+      "getprop ro.build.version.sdk": "34\n",
+      "getprop ro.build.version.security_patch": "2026-11-05\n",
+      "getprop ro.build.display.id": "UP1A.231005.007.S921BXXS3AXJ1\n",
+      "getprop ro.product.cpu.abi": "arm64-v8a\n",
+      "uname -r": "6.1.75-android14-11-g8c9f01a\n",
+      "cat /sys/class/power_supply/battery/capacity": "84\n",
+    };
+    if (command in props) return props[command];
+
     if (command === "df -k /data") {
       return "Filesystem 1K-blocks Used Available Use% Mounted on\n/dev/block/dm-0 134217728 62495129 71722599 47% /data\n";
     }
@@ -248,6 +302,11 @@ export class DemoTransport {
     }
     if (command === "pm list packages -u") {
       return Array.from(this.allKnown).map((id) => `package:${id}`).join("\n");
+    }
+    if (command.startsWith("pm path ")) {
+      const pkgId = command.slice("pm path ".length).trim();
+      if (!this.installed.has(pkgId) && !this.allKnown.has(pkgId)) return "";
+      return `package:/data/app/~~demo/${pkgId}-1/base.apk\n`;
     }
     if (command.startsWith("pm uninstall -k --user 0 ")) {
       const pkgId = command.slice("pm uninstall -k --user 0 ".length).trim();
@@ -270,10 +329,19 @@ export class DemoTransport {
     }
     return "";
   }
+
+  async pullFile(remotePath) {
+    if (!this.connected) {
+      throw new Error("Not connected to demo device.");
+    }
+    await new Promise((r) => setTimeout(r, 80));
+    const note = `Debloat Android Demo APK placeholder for ${remotePath}\nConnect a physical Android phone over WebUSB to extract the real base.apk.\n`;
+    return new TextEncoder().encode(note);
+  }
 }
 
 /**
- * Deep ADB Device module owning command construction and output parsing.
+ * Deep ADB Device module owning command construction, APK extraction, and output parsing.
  */
 export class AdbDevice {
   constructor(transport, onLog = () => {}) {
@@ -300,19 +368,47 @@ export class AdbDevice {
   }
 
   async getDeviceInfo() {
-    const [manufacturer, model, androidVersion, sdk] = await Promise.all([
-      this.shell("getprop ro.product.manufacturer"),
-      this.shell("getprop ro.product.model"),
-      this.shell("getprop ro.build.version.release"),
-      this.shell("getprop ro.build.version.sdk"),
+    const safeShell = (cmd) => this.shell(cmd).catch(() => "");
+    const [
+      manufacturer,
+      brand,
+      model,
+      device,
+      androidVersion,
+      sdk,
+      securityPatch,
+      buildId,
+      abi,
+      kernel,
+      batteryRaw,
+    ] = await Promise.all([
+      safeShell("getprop ro.product.manufacturer"),
+      safeShell("getprop ro.product.brand"),
+      safeShell("getprop ro.product.model"),
+      safeShell("getprop ro.product.device"),
+      safeShell("getprop ro.build.version.release"),
+      safeShell("getprop ro.build.version.sdk"),
+      safeShell("getprop ro.build.version.security_patch"),
+      safeShell("getprop ro.build.display.id"),
+      safeShell("getprop ro.product.cpu.abi"),
+      safeShell("uname -r"),
+      safeShell("cat /sys/class/power_supply/battery/capacity"),
     ]);
 
+    const batteryNum = parseInt(batteryRaw.trim(), 10);
     return {
       serial: this.serial || "USB-Device",
       manufacturer: manufacturer.trim() || "Android",
+      brand: brand.trim() || "—",
       model: model.trim() || "Unknown Model",
+      device: device.trim() || "—",
       androidVersion: androidVersion.trim() || "?",
       sdk: sdk.trim() || "?",
+      securityPatch: securityPatch.trim() || "—",
+      buildId: buildId.trim() || "—",
+      abi: abi.trim() || "—",
+      kernel: kernel.trim() || "—",
+      batteryLevel: Number.isNaN(batteryNum) ? null : `${batteryNum}%`,
     };
   }
 
@@ -339,6 +435,24 @@ export class AdbDevice {
     return {
       installed: parsePackageList(activeRaw),
       allKnown: parsePackageList(allRaw),
+    };
+  }
+
+  async downloadPackageApk(pkgId) {
+    assertValidPackageId(pkgId);
+    const raw = await this.shell(`pm path ${pkgId}`);
+    const paths = parsePmPathOutput(raw);
+    if (paths.length === 0) {
+      throw new Error(`No APK path found for ${pkgId}.`);
+    }
+    const basePath = paths.find((p) => p.endsWith("/base.apk")) || paths[0];
+    this.onLog("info", `Pulling ${basePath}...`);
+    const bytes = await this.transport.pullFile(basePath);
+    return {
+      filename: `${pkgId}.apk`,
+      remotePath: basePath,
+      bytes,
+      isDemo: this.isDemo,
     };
   }
 

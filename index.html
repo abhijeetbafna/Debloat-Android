@@ -51,6 +51,10 @@
           </button>
         </div>
         <span class="w-px h-4 bg-zinc-300 mx-0.5" aria-hidden="true"></span>
+        <button id="btn-toggle-device" class="nav-pill" type="button" aria-pressed="false" title="Toggle Device Information">
+          <i class="at-mobile-portrait" aria-hidden="true"></i>
+          <span>Device Info</span>
+        </button>
         <button id="btn-toggle-console" class="nav-pill" type="button" aria-pressed="false" title="Toggle ADB Console">
           <i class="at-coding" aria-hidden="true"></i>
           <span>Console</span>
@@ -114,10 +118,10 @@
     </div>
 
     <!-- Compact 3-Column Summary Strip -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+    <section id="summary-cards" class="grid grid-cols-1 lg:grid-cols-12 gap-4">
 
       <!-- Card 1: Estimated App Size + Category Breakdown -->
-      <div class="lg:col-span-5 bg-white rounded-2xl p-4 sm:p-5 border border-zinc-200/80 flex flex-col justify-between gap-3">
+      <div class="summary-card lg:col-span-5 bg-white rounded-2xl p-4 sm:p-5 border border-zinc-200/80 flex flex-col justify-between gap-3">
         <div class="flex items-center justify-between gap-2">
           <span class="text-[11px] font-bold tracking-wider uppercase text-zinc-500 whitespace-nowrap">Estimated App Size</span>
           <span id="metric-storage-sub" class="text-xs font-medium text-zinc-500 whitespace-nowrap">~0 MB selected</span>
@@ -139,7 +143,7 @@
       </div>
 
       <!-- Card 2: Scan Breakdown & Device Telemetry -->
-      <div class="lg:col-span-4 bg-white rounded-2xl p-4 sm:p-5 border border-zinc-200/80 flex flex-col justify-between gap-3">
+      <div class="summary-card lg:col-span-4 bg-white rounded-2xl p-4 sm:p-5 border border-zinc-200/80 flex flex-col justify-between gap-3">
         <div class="flex items-center justify-between gap-2">
           <span class="text-[11px] font-bold tracking-wider uppercase text-zinc-500 whitespace-nowrap">Bloatware Scan</span>
           <span id="metric-total-pkgs" class="text-xs text-zinc-500 font-medium tabular-nums whitespace-nowrap">0 scanned</span>
@@ -179,7 +183,7 @@
       </div>
 
       <!-- Card 3: OEM Guidance & Safe Preset -->
-      <div class="lg:col-span-3 bg-white rounded-2xl p-4 sm:p-5 border border-zinc-200/80 flex flex-col justify-between gap-3">
+      <div class="summary-card lg:col-span-3 bg-white rounded-2xl p-4 sm:p-5 border border-zinc-200/80 flex flex-col justify-between gap-3">
         <div class="flex items-center justify-between gap-2">
           <span class="text-[11px] font-bold tracking-wider uppercase text-zinc-500 whitespace-nowrap">OEM Guidance</span>
           <button id="btn-select-rec" class="px-3 py-1 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap" type="button" disabled>
@@ -197,6 +201,22 @@
         </p>
       </div>
 
+    </section>
+
+    <!-- Collapsible Device Information Panel -->
+    <section id="device-info-card" class="hidden bg-white rounded-2xl p-4 sm:p-5 border border-zinc-200/80">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5 pb-2.5 border-b border-zinc-100">
+        <div class="flex items-center gap-2">
+          <i class="at-mobile-portrait text-[#D9480F]" aria-hidden="true"></i>
+          <h2 class="text-xs font-bold tracking-wider uppercase text-zinc-600">Connected Device Details</h2>
+        </div>
+        <span id="device-info-transport" class="text-xs font-medium text-zinc-500">Not connected</span>
+      </div>
+      <dl id="device-info-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 text-xs">
+        <div class="bg-zinc-50 rounded-xl p-3 border border-zinc-100 col-span-full text-zinc-600">
+          Connect a device over USB or click <strong>Try Demo</strong> to inspect hardware, OS, security patch, and memory details.
+        </div>
+      </dl>
     </section>
 
     <!-- Full-Width Package Explorer + Integrated Selection Action Bar -->
@@ -241,9 +261,13 @@
           <span id="selected-impact" class="text-zinc-600 tabular-nums">0 MB storage, 0 MB RAM</span>
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
           <button id="btn-clear-sel" class="px-3 py-1.5 rounded-full bg-white border border-zinc-200 hover:bg-zinc-100 text-xs font-medium text-zinc-700 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed" type="button" disabled>
             Clear
+          </button>
+          <button id="btn-download-apk" class="px-3.5 py-1.5 rounded-full bg-white border border-zinc-200 hover:bg-zinc-100 text-xs font-semibold text-zinc-800 flex items-center gap-1.5 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed" type="button" disabled title="Pull and download .apk files for selected packages">
+            <i class="at-arrow-down-to-bracket" aria-hidden="true"></i>
+            <span>Download APK</span>
           </button>
           <button id="btn-preview" class="px-4 py-1.5 rounded-full bg-[#D9480F] hover:bg-[#C2410C] text-white text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed" type="button" disabled>
             <span id="btn-preview-label">Preview</span>
@@ -289,16 +313,57 @@
       <div id="adb-log" class="bg-zinc-950 text-zinc-300 rounded-xl p-3.5 font-mono text-xs max-h-44 overflow-y-auto flex flex-col gap-1"></div>
     </section>
 
-    <!-- Footer -->
-    <footer class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-zinc-200/80 text-xs text-zinc-600">
-      <span>Local in-browser processing via WebUSB &amp; IndexedDB. No device data leaves your computer.</span>
-      <div class="flex items-center gap-4">
-        <a href="docs/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener noreferrer" class="font-medium text-zinc-600 hover:text-zinc-900 underline underline-offset-2">
-          Open-Source Notices
-        </a>
-        <button id="btn-privacy" class="font-semibold text-zinc-700 hover:text-zinc-900 underline underline-offset-2 cursor-pointer" type="button">
-          Privacy &amp; Security Notice
-        </button>
+    <!-- Informative Footer -->
+    <footer class="mt-2 bg-white rounded-2xl border border-zinc-200/80 p-5 sm:p-6">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 text-xs text-zinc-600">
+        <div class="md:col-span-5 flex flex-col gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-[#F95B24] text-white grid place-items-center text-xs">
+              <i class="at-mobile-portrait" aria-hidden="true"></i>
+            </span>
+            <span class="font-display font-bold text-sm text-zinc-900">Debloat Android</span>
+            <span class="px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-700 text-[11px] font-medium">WebUSB + IndexedDB</span>
+          </div>
+          <p class="leading-relaxed text-zinc-600">
+            Client-side Android package manager running locally in Chrome, Edge, or Brave. All ADB commands, device metadata, and RSA keys stay on your computer with zero external CDN requests.
+          </p>
+        </div>
+
+        <div class="md:col-span-4 flex flex-col gap-1.5">
+          <div class="font-semibold text-zinc-900 uppercase tracking-wider text-[11px]">Safety &amp; Rollback</div>
+          <p class="leading-relaxed text-zinc-600">
+            Uninstalls run for user 0 (<code>pm uninstall -k --user 0</code>) without root or modifying <code>/system</code>. Restore removed apps anytime from the <strong>Rollback</strong> tab, even on another computer.
+          </p>
+          <p class="text-[11px] text-zinc-500">
+            Tip: Run <code>adb kill-server</code> if desktop ADB holds the USB interface.
+          </p>
+        </div>
+
+        <div class="md:col-span-3 flex flex-col gap-1.5">
+          <div class="font-semibold text-zinc-900 uppercase tracking-wider text-[11px]">Project &amp; Governance</div>
+          <ul class="flex flex-col gap-1.5">
+            <li>
+              <button id="btn-privacy" class="font-semibold text-zinc-800 hover:text-[#D9480F] underline underline-offset-2 cursor-pointer" type="button">
+                Privacy &amp; Security Notice
+              </button>
+            </li>
+            <li>
+              <a href="docs/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener noreferrer" class="text-zinc-700 hover:text-zinc-900 underline underline-offset-2">
+                Open-Source Notices
+              </a>
+            </li>
+            <li>
+              <a href="SECURITY.md" target="_blank" rel="noopener noreferrer" class="text-zinc-700 hover:text-zinc-900 underline underline-offset-2">
+                Security Policy
+              </a>
+            </li>
+            <li>
+              <a href="https://github.com/abhijeetbafna/Debloat-Android" target="_blank" rel="noopener noreferrer" class="text-zinc-700 hover:text-zinc-900 underline underline-offset-2">
+                GitHub Repository
+              </a>
+            </li>
+          </ul>
+        </div>
       </div>
     </footer>
 

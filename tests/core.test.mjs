@@ -7,6 +7,7 @@ import {
   parseDfOutput,
   parseMemInfoOutput,
   parsePackageList,
+  parsePmPathOutput,
 } from "../src/adb/client.js";
 import { MAX_PRESET_BYTES, assertValidPackageId } from "../src/domain/constants.js";
 import {
@@ -31,6 +32,12 @@ test("parsePackageList, parseDfOutput, and parseMemInfoOutput handle valid and m
   assert.deepEqual(Array.from(pkgs), ["com.a", "com.b"]);
   assert.equal(parsePackageList("").size, 0);
 
+  assert.deepEqual(
+    parsePmPathOutput("package:/data/app/~~abc/com.a-1/base.apk\npackage:/data/app/~~abc/com.a-1/split_config.arm64_v8a.apk\n"),
+    ["/data/app/~~abc/com.a-1/base.apk", "/data/app/~~abc/com.a-1/split_config.arm64_v8a.apk"]
+  );
+  assert.deepEqual(parsePmPathOutput(""), []);
+
   const df = parseDfOutput(
     "Filesystem 1K-blocks Used Available Use% Mounted on\n/dev/block/dm-0 134217728 62495129 71722599 47% /data\n"
   );
@@ -49,6 +56,15 @@ test("AdbDevice supports connect, list, disable, uninstall, restore, and stats f
   const device = new AdbDevice(new DemoTransport());
   const info = await device.connect();
   assert.equal(info.manufacturer, "Samsung");
+  assert.equal(info.device, "e1q");
+  assert.equal(info.abi, "arm64-v8a");
+  assert.equal(info.batteryLevel, "84%");
+
+  const apk = await device.downloadPackageApk("com.facebook.katana");
+  assert.equal(apk.filename, "com.facebook.katana.apk");
+  assert.equal(apk.remotePath, "/data/app/~~demo/com.facebook.katana-1/base.apk");
+  assert.ok(apk.bytes instanceof Uint8Array && apk.bytes.byteLength > 0);
+  await assert.rejects(() => device.downloadPackageApk("com.not.installed"), /No APK path found/);
 
   const resDisable = await device.disablePackage("com.facebook.system");
   assert.equal(resDisable.ok, true);

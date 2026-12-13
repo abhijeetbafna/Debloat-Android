@@ -1,6 +1,20 @@
+import { animate, stagger } from "../../vendor/anime.bundle.js";
 import { DemoAdbClient, WebUsbAdbClient, isWebUsbSupported, watchWebUsbDevices } from "../adb/client.js";
 import { ADB_CREDENTIAL_DB_NAME, MAX_PRESET_BYTES } from "../domain/constants.js";
 import { DebloatSession, getAvailableBrands, getOemGuidance, resolveActionPlan } from "../domain/session.js";
+
+const prefersReducedMotion = () =>
+  typeof window !== "undefined" &&
+  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+function runAnimation(targets, props) {
+  if (prefersReducedMotion()) return;
+  try {
+    animate(targets, props);
+  } catch {
+    // ignore animation errors in non-DOM contexts
+  }
+}
 
 const session = new DebloatSession();
 let activeClient = null;
@@ -22,6 +36,11 @@ const els = {
   btnClearLog: document.getElementById("btn-clear-log"),
   btnPreview: document.getElementById("btn-preview"),
   btnPreviewLabel: document.getElementById("btn-preview-label"),
+  btnDownloadApk: document.getElementById("btn-download-apk"),
+  btnToggleDevice: document.getElementById("btn-toggle-device"),
+  deviceInfoCard: document.getElementById("device-info-card"),
+  deviceInfoGrid: document.getElementById("device-info-grid"),
+  deviceInfoTransport: document.getElementById("device-info-transport"),
   btnToggleConsole: document.getElementById("btn-toggle-console"),
   consoleCard: document.getElementById("console-card"),
 
@@ -145,12 +164,20 @@ function renderCategoryBars(totals) {
       return `
         <div class="flex flex-col items-center gap-1 h-full justify-end" title="${escapeHtml(t.key)}: ~${escapeHtml(t.mb)} MB">
           <span class="text-[10px] font-semibold text-zinc-600 tabular-nums leading-none h-3">${escapeHtml(valLabel)}</span>
-          <div class="w-full rounded-md ${barBg} transition-all duration-300" style="height: ${pct}%"></div>
+          <div class="cat-bar w-full rounded-md ${barBg} origin-bottom" style="height: ${pct}%"></div>
           <span class="text-[10px] font-medium text-zinc-500">${escapeHtml(t.label)}</span>
         </div>
       `;
     })
     .join("");
+
+  runAnimation("#category-bars .cat-bar", {
+    scaleY: [0.65, 1],
+    opacity: [0.5, 1],
+    duration: 280,
+    delay: stagger(28),
+    ease: "outCubic",
+  });
 }
 
 function renderBreakdownBar(detectedCount, recCount, advCount, expCount) {
@@ -223,6 +250,7 @@ function updateMetrics() {
   els.selectedCount.textContent = m.selectedCount;
   els.btnPreview.disabled = previewDisabled;
   els.btnClearSel.disabled = m.selectedCount === 0 || !activeClient;
+  els.btnDownloadApk.disabled = previewDisabled || session.activeTab === "restorable";
 
   if (session.activeTab === "restorable") {
     els.selectedImpact.textContent =
@@ -331,6 +359,60 @@ function renderPackageList() {
 
   els.packageList.innerHTML = "";
   els.packageList.appendChild(frag);
+
+  const animRows = Array.from(els.packageList.children).slice(0, 12);
+  if (animRows.length > 0) {
+    runAnimation(animRows, {
+      opacity: [0, 1],
+      translateY: [5, 0],
+      duration: 200,
+      delay: stagger(16),
+      ease: "outQuad",
+    });
+  }
+}
+
+function renderDeviceInfo() {
+  if (!els.deviceInfoGrid) return;
+  if (!activeClient || !session.deviceInfo) {
+    els.deviceInfoTransport.textContent = "Not connected";
+    els.deviceInfoGrid.innerHTML = `
+      <div class="bg-zinc-50 rounded-xl p-3 border border-zinc-100 col-span-full text-zinc-600">
+        Connect a device over USB or click <strong>Try Demo</strong> to inspect hardware, OS, security patch, and memory details.
+      </div>`;
+    return;
+  }
+
+  const d = session.deviceInfo;
+  const s = session.deviceStats || {};
+  const m = session.getMetrics();
+  els.deviceInfoTransport.textContent = activeClient.isDemo ? "Demo Simulation" : "WebUSB ADB";
+
+  const entries = [
+    ["Manufacturer", `${d.manufacturer} (${d.brand})`],
+    ["Model", d.model],
+    ["Codename", d.device],
+    ["Android / SDK", `Android ${d.androidVersion} (SDK ${d.sdk})`],
+    ["Security Patch", d.securityPatch],
+    ["Build ID", d.buildId],
+    ["CPU ABI", d.abi],
+    ["Kernel", d.kernel],
+    ["Serial", d.serial],
+    ["Battery", d.batteryLevel || "—"],
+    ["Storage", s.storageFreeGb ? `${s.storageFreeGb} GB free / ${s.storageTotalGb} GB` : "—"],
+    ["RAM", s.ramFreeGb ? `${s.ramFreeGb} GB free / ${s.ramTotalGb} GB` : `${m.totalInstalledCount} pkgs`],
+  ];
+
+  els.deviceInfoGrid.innerHTML = entries
+    .map(
+      ([label, value]) => `
+        <div class="bg-zinc-50 rounded-xl p-2.5 border border-zinc-100 min-w-0">
+          <dt class="text-[11px] font-medium text-zinc-500">${escapeHtml(label)}</dt>
+          <dd class="font-semibold text-zinc-900 truncate mt-0.5 tabular-nums" title="${escapeHtml(value)}">${escapeHtml(value)}</dd>
+        </div>
+      `
+    )
+    .join("");
 }
 
 function updateConnectionUI(connected) {
@@ -357,6 +439,7 @@ function updateConnectionUI(connected) {
     els.oemInsightText.innerHTML =
       "Connect an Android phone via USB or click <strong>Try Demo</strong> for manufacturer-specific guidance.";
   }
+  renderDeviceInfo();
 }
 
 async function scanDevice({ rethrow = false } = {}) {
@@ -449,6 +532,10 @@ function openConfirmModal() {
   els.removalModeGroup.classList.toggle("hidden", plan.key === "restore");
   renderCommandPreview();
   els.confirmModal.classList.remove("hidden");
+  const dialog = els.confirmModal.firstElementChild;
+  if (dialog) {
+    runAnimation(dialog, { opacity: [0, 1], scale: [0.97, 1], duration: 170, ease: "outQuad" });
+  }
 }
 
 function closeConfirmModal() {
@@ -491,9 +578,55 @@ async function executeSelectedActions() {
   }
 }
 
+async function downloadSelectedApks() {
+  if (!activeClient || session.selectedIds.size === 0 || busy) return;
+  busy = true;
+  els.btnDownloadApk.disabled = true;
+  const ids = Array.from(session.selectedIds);
+  let downloaded = 0;
+
+  try {
+    for (const id of ids) {
+      try {
+        const { filename, bytes, remotePath, isDemo } = await activeClient.downloadPackageApk(id);
+        const blob = new Blob([bytes], { type: "application/vnd.android.package-archive" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(url);
+        downloaded++;
+        appendLog(
+          "success",
+          `Downloaded ${filename} (${bytes.byteLength} bytes from ${remotePath})${isDemo ? " [demo placeholder]" : ""}.`
+        );
+      } catch (err) {
+        appendLog("error", `APK download failed for ${id}: ${err?.message || String(err)}`);
+      }
+    }
+    const suffix = activeClient.isDemo ? " (demo placeholder files)" : "";
+    showToast(
+      downloaded === ids.length ? "success" : "warn",
+      `Downloaded ${downloaded}/${ids.length} APK file(s)${suffix}.`
+    );
+  } finally {
+    busy = false;
+    updateMetrics();
+  }
+}
+
 // === Event Listeners ===
 initBrandFilter();
 updateMetrics();
+renderDeviceInfo();
+runAnimation("#summary-cards .summary-card", {
+  opacity: [0, 1],
+  translateY: [8, 0],
+  duration: 240,
+  delay: stagger(45),
+  ease: "outCubic",
+});
 
 if (!isWebUsbSupported()) {
   els.webusbWarning.classList.remove("hidden");
@@ -526,11 +659,23 @@ els.btnClearLog.addEventListener("click", () => {
   els.adbLog.innerHTML = "";
 });
 
+els.btnToggleDevice.addEventListener("click", () => {
+  const hidden = els.deviceInfoCard.classList.toggle("hidden");
+  els.btnToggleDevice.classList.toggle("active", !hidden);
+  els.btnToggleDevice.setAttribute("aria-pressed", String(!hidden));
+  if (!hidden) {
+    renderDeviceInfo();
+    runAnimation(els.deviceInfoCard, { opacity: [0, 1], translateY: [-6, 0], duration: 180, ease: "outQuad" });
+    els.deviceInfoCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+});
+
 els.btnToggleConsole.addEventListener("click", () => {
   const hidden = els.consoleCard.classList.toggle("hidden");
   els.btnToggleConsole.classList.toggle("active", !hidden);
   els.btnToggleConsole.setAttribute("aria-pressed", String(!hidden));
   if (!hidden) {
+    runAnimation(els.consoleCard, { opacity: [0, 1], translateY: [6, 0], duration: 180, ease: "outQuad" });
     els.consoleCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 });
@@ -571,6 +716,7 @@ els.filterSafety.addEventListener("change", (e) => {
 });
 
 els.btnPreview.addEventListener("click", openConfirmModal);
+els.btnDownloadApk.addEventListener("click", downloadSelectedApks);
 els.checkboxSelectAll.addEventListener("change", () => {
   session.setSelectionForVisible(els.checkboxSelectAll.checked);
   updateMetrics();
