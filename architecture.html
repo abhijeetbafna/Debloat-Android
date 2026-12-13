@@ -72,16 +72,37 @@
           </p>
         </div>
 
-        <!-- Interactive Zdog 3D Isometric Stack (Drag to Rotate) -->
-        <div class="lg:col-span-5 flex flex-col items-center gap-3">
-          <div class="w-full max-w-[360px] rounded-2xl bg-zinc-50/80 dark:bg-zinc-950/60 border border-zinc-200/70 dark:border-zinc-800 p-2 relative">
-            <canvas id="hero-canvas" class="w-full h-[240px] block cursor-grab active:cursor-grabbing" aria-label="Interactive 3D isometric Android User 0 architecture model"></canvas>
-            <span class="absolute top-2.5 right-3 text-[10px] font-medium text-zinc-400 dark:text-zinc-500 pointer-events-none select-none">Drag to rotate 3D</span>
-          </div>
-          <div class="flex flex-wrap items-center justify-center gap-3 text-[11px] font-medium text-zinc-600 dark:text-zinc-300">
-            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-zinc-900 dark:bg-zinc-200"></span>Browser WebUSB</span>
-            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#F95B24]"></span>User 0 (Reversible)</span>
-            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-zinc-400 dark:bg-zinc-600"></span>/system (Locked)</span>
+        <!-- Studio Product Layer Visual -->
+        <div class="lg:col-span-5 flex items-center justify-center">
+          <div id="hero-stage" class="w-full max-w-[380px] rounded-2xl bg-gradient-to-br from-zinc-900 via-zinc-900 to-zinc-800 dark:from-zinc-950 dark:to-zinc-900 text-white p-5 border border-zinc-700/70 shadow-xl flex flex-col gap-3">
+            <div class="flex items-center justify-between text-[11px] text-zinc-400">
+              <span class="inline-flex items-center gap-1.5 font-semibold text-zinc-200">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                Safe Architecture
+              </span>
+              <span class="font-mono text-[10px]">No Root Required</span>
+            </div>
+            <div class="hero-tier rounded-xl bg-white/10 border border-white/15 px-3.5 py-2.5 flex items-center justify-between">
+              <div>
+                <div class="text-xs font-semibold text-white">1. Browser WebUSB</div>
+                <div class="text-[11px] text-zinc-400">Runs in Chrome / Edge</div>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-300 text-[10px] font-semibold">Zero Install</span>
+            </div>
+            <div class="hero-tier rounded-xl bg-[#F95B24]/20 border border-[#F95B24]/50 px-3.5 py-2.5 flex items-center justify-between">
+              <div>
+                <div class="text-xs font-semibold text-white">2. User 0 App Layer</div>
+                <div class="text-[11px] text-orange-200/80">Uninstall &amp; Rollback here</div>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-semibold">Reversible</span>
+            </div>
+            <div class="hero-tier rounded-xl bg-zinc-800/80 border border-zinc-700 px-3.5 py-2.5 flex items-center justify-between">
+              <div>
+                <div class="text-xs font-semibold text-zinc-200">3. /system Partition</div>
+                <div class="text-[11px] text-zinc-400">Banking &amp; OTA intact</div>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-zinc-700 text-zinc-300 text-[10px] font-semibold">Untouched</span>
+            </div>
           </div>
         </div>
       </div>
@@ -166,15 +187,14 @@
       </div>
     </section>
 
-    <!-- Isometric Video-Style Interactive Architecture -->
+    <!-- Studio Product Film Walkthrough (4 Distinct Animated Scenes) -->
     <section id="how-it-works" class="bg-white/90 dark:bg-zinc-900/90 backdrop-blur rounded-3xl border border-zinc-200/80 dark:border-zinc-800 p-5 sm:p-7 flex flex-col gap-5">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div class="text-xs font-bold uppercase tracking-wider text-[#D9480F] dark:text-orange-400">Interactive Isometric Walkthrough</div>
-          <h2 class="font-display text-2xl font-bold text-zinc-900 dark:text-zinc-100 mt-1">How the App Works (Animated Storyboard)</h2>
+          <div class="text-xs font-bold uppercase tracking-wider text-[#D9480F] dark:text-orange-400">Interactive Product Walkthrough</div>
+          <h2 class="font-display text-2xl font-bold text-zinc-900 dark:text-zinc-100 mt-1">How It Works (4-Part Motion Reel)</h2>
         </div>
 
-        <!-- Video Player Controls -->
         <div class="flex flex-wrap items-center gap-2">
           <button id="btn-flow-play" class="px-3.5 py-1.5 rounded-full bg-[#18181B] dark:bg-[#F95B24] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition hover:opacity-90" type="button">
             <span id="flow-play-label">Pause</span>
@@ -185,31 +205,161 @@
         </div>
       </div>
 
-      <!-- Scene Selector Pills -->
-      <div class="flex flex-wrap gap-1.5" role="group" aria-label="Storyboard scenes">
+      <!-- Chapter Tabs -->
+      <div class="flex flex-wrap gap-1.5" role="group" aria-label="Walkthrough scenes">
         <button class="flow-btn nav-pill active" data-flow="handshake" type="button">1. Connect Phone</button>
         <button class="flow-btn nav-pill" data-flow="scan" type="button">2. Scan Apps</button>
         <button class="flow-btn nav-pill" data-flow="debloat" type="button">3. Remove Safely</button>
         <button class="flow-btn nav-pill" data-flow="apk" type="button">4. Backup APK</button>
       </div>
 
-      <!-- Isometric 2.5D Stage (Zdog 3D + Non-Overlapping HUD) -->
-      <div class="rounded-2xl bg-[#F8FAFC] dark:bg-zinc-950/90 border border-zinc-200/80 dark:border-zinc-800 overflow-hidden relative">
-        <!-- Non-overlapping Top HUD Bar inside stage -->
-        <div class="px-4 pt-3 pb-1 flex items-center justify-between gap-2 text-[11px]">
-          <span id="flow-scene-badge" class="px-2.5 py-1 rounded-full bg-orange-500/10 text-[#D9480F] dark:text-orange-300 font-semibold border border-orange-500/20">
-            Scene 1/4 · USB Handshake
-          </span>
-          <span class="text-zinc-400 dark:text-zinc-500 font-medium select-none">Drag 3D scene to inspect</span>
+      <!-- 16:9 Studio Motion Stage -->
+      <div class="rounded-2xl bg-zinc-950 text-zinc-100 border border-zinc-800 overflow-hidden shadow-xl">
+        <div class="px-4 py-2.5 border-b border-zinc-800/80 flex items-center justify-between text-[11px] bg-zinc-900/70">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-[#F95B24] animate-pulse"></span>
+            <span id="flow-scene-badge" class="font-semibold text-zinc-200">Scene 1/4 · Connect Over USB</span>
+          </div>
+          <span id="flow-timecode" class="font-mono text-zinc-400">00:00 / 00:05</span>
         </div>
 
-        <canvas id="flow-canvas" class="w-full h-[310px] block cursor-grab active:cursor-grabbing" aria-label="Interactive 3D isometric architecture storyboard"></canvas>
+        <!-- Stage Viewport -->
+        <div class="relative min-h-[340px] sm:min-h-[370px] p-5 sm:p-8 flex items-center justify-center bg-[radial-gradient(circle_at_top_left,rgba(249,91,36,0.12),transparent_45%),radial-gradient(circle_at_bottom_right,rgba(56,189,248,0.10),transparent_45%)]">
 
-        <!-- Clean Non-overlapping Legend Strip -->
-        <div id="flow-legend" class="px-4 py-2.5 border-t border-zinc-200/60 dark:border-zinc-800/80 bg-white/60 dark:bg-zinc-900/60 flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-[11px] font-medium text-zinc-600 dark:text-zinc-300"></div>
+          <!-- SCENE 1: Connect Phone (Browser USB Picker + Phone RSA Approval) -->
+          <div id="scene-handshake" class="scene-panel w-full max-w-3xl grid grid-cols-1 sm:grid-cols-11 gap-4 items-center">
+            <!-- Left: Browser Window -->
+            <div class="sm:col-span-5 rounded-2xl bg-zinc-900 border border-zinc-700/80 p-4 flex flex-col gap-3 shadow-lg">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-zinc-700"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-zinc-700"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-zinc-700"></span>
+                <span class="ml-2 text-[10px] font-mono text-zinc-400">localhost · WebUSB</span>
+              </div>
+              <div class="rounded-xl bg-zinc-950 border border-zinc-800 p-3 flex flex-col gap-2">
+                <div class="text-[11px] text-zinc-400">Select Android device</div>
+                <div class="s1-picker-row rounded-lg bg-orange-500/15 border border-orange-500/40 px-2.5 py-2 flex items-center justify-between text-xs">
+                  <span class="font-semibold text-white">Galaxy S24</span>
+                  <span class="text-[10px] px-2 py-0.5 rounded bg-[#F95B24] text-white font-semibold">Pair</span>
+                </div>
+              </div>
+              <div class="s1-key-badge text-[11px] text-sky-300 flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>
+                <span>RSA key saved locally in browser</span>
+              </div>
+            </div>
+
+            <!-- Middle: USB Data Pulse -->
+            <div class="sm:col-span-1 flex sm:flex-col items-center justify-center gap-1.5 py-1">
+              <div class="s1-pulse w-2.5 h-2.5 rounded-full bg-[#F95B24]"></div>
+              <div class="w-12 sm:w-0.5 h-0.5 sm:h-10 bg-gradient-to-r sm:bg-gradient-to-b from-[#F95B24] to-emerald-400 opacity-60"></div>
+              <span class="text-[10px] font-mono text-zinc-400">USB</span>
+            </div>
+
+            <!-- Right: Android Phone Prompt -->
+            <div class="sm:col-span-5 flex justify-center">
+              <div class="w-56 rounded-[26px] bg-zinc-900 border-2 border-zinc-700 p-3.5 shadow-xl flex flex-col gap-3">
+                <div class="w-10 h-1 rounded-full bg-zinc-700 mx-auto"></div>
+                <div class="rounded-xl bg-zinc-950 border border-zinc-800 p-3 flex flex-col gap-2.5">
+                  <div class="text-xs font-semibold text-white">Allow USB debugging?</div>
+                  <div class="text-[10px] font-mono text-zinc-400">RSA: 4A:91:E0:69...</div>
+                  <div class="flex justify-end gap-1.5 pt-1">
+                    <span class="px-2.5 py-1 rounded-md bg-zinc-800 text-zinc-400 text-[10px]">Cancel</span>
+                    <span class="s1-allow-btn px-2.5 py-1 rounded-md bg-emerald-600 text-white text-[10px] font-semibold">Allow</span>
+                  </div>
+                </div>
+                <div class="s1-status text-center text-[11px] font-semibold text-emerald-400">Connected ✓</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SCENE 2: Scan Apps (Live App List + Laser Sweep + Plain-English Classification) -->
+          <div id="scene-scan" class="scene-panel hidden w-full max-w-2xl flex-col gap-3">
+            <div class="flex items-center justify-between text-xs text-zinc-400 px-1">
+              <span>Scanning installed packages on device...</span>
+              <span class="s2-count font-mono text-orange-300 font-semibold">27 packages → 3 categorized</span>
+            </div>
+            <div class="relative rounded-2xl bg-zinc-900 border border-zinc-800 p-4 flex flex-col gap-2.5 overflow-hidden">
+              <div class="s2-scanline absolute left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-sky-400 to-transparent top-0 opacity-80"></div>
+              <div class="s2-row rounded-xl bg-zinc-950/90 border border-zinc-800 px-3.5 py-2.5 flex items-center justify-between gap-3">
+                <div>
+                  <div class="text-xs font-semibold text-white">Facebook App Installer <span class="font-mono text-[10px] text-zinc-500 ml-1">com.facebook.system</span></div>
+                  <div class="text-[11px] text-zinc-400">Silently installs Meta apps in background</div>
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 text-[11px] font-semibold shrink-0">Safe</span>
+              </div>
+              <div class="s2-row rounded-xl bg-zinc-950/90 border border-zinc-800 px-3.5 py-2.5 flex items-center justify-between gap-3">
+                <div>
+                  <div class="text-xs font-semibold text-white">Bixby Voice <span class="font-mono text-[10px] text-zinc-500 ml-1">com.samsung.android.bixby</span></div>
+                  <div class="text-[11px] text-zinc-400">Safe if you don't use Samsung voice assistant</div>
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 text-[11px] font-semibold shrink-0">Optional</span>
+              </div>
+              <div class="s2-row rounded-xl bg-zinc-950/90 border border-zinc-800 px-3.5 py-2.5 flex items-center justify-between gap-3">
+                <div>
+                  <div class="text-xs font-semibold text-white">Android System UI <span class="font-mono text-[10px] text-zinc-500 ml-1">com.android.systemui</span></div>
+                  <div class="text-[11px] text-zinc-400">Core OS interface — hidden from bloat list</div>
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full bg-zinc-800 text-zinc-400 text-[11px] font-semibold shrink-0">Protected</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- SCENE 3: Remove Safely (Command Preview + User 0 Detach -> Rollback Archive) -->
+          <div id="scene-debloat" class="scene-panel hidden w-full max-w-3xl grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+            <div class="rounded-2xl bg-zinc-900 border border-zinc-800 p-4 flex flex-col gap-3">
+              <div class="text-xs font-semibold text-white">1. Transparent Command Preview</div>
+              <div class="rounded-xl bg-zinc-950 border border-zinc-800 p-3 font-mono text-[11px] text-sky-300 flex flex-col gap-1">
+                <div class="s3-cmd">$ pm uninstall -k --user 0 com.facebook.system</div>
+                <div class="s3-cmd">$ pm uninstall -k --user 0 com.netflix.partner</div>
+              </div>
+              <div class="flex items-center gap-3 text-[11px]">
+                <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 font-semibold">Banking Apps Safe ✓</span>
+                <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 font-semibold">OTAs Intact ✓</span>
+              </div>
+            </div>
+
+            <div class="rounded-2xl bg-zinc-900 border border-zinc-800 p-4 flex flex-col gap-2.5">
+              <div class="text-xs font-semibold text-white">2. User 0 vs. Protected /system</div>
+              <div class="s3-rollback rounded-xl bg-purple-500/15 border border-purple-500/40 px-3 py-2 flex items-center justify-between text-xs">
+                <span class="text-purple-200 font-medium">Rollback Tab (Undo Anytime)</span>
+                <span class="font-mono text-[11px] text-purple-300">+2 apps</span>
+              </div>
+              <div class="s3-user0 rounded-xl bg-orange-500/15 border border-orange-500/40 px-3 py-2 flex items-center justify-between text-xs">
+                <span class="text-orange-200 font-medium">User 0 Profile</span>
+                <span class="text-[11px] text-orange-300">Cleaned</span>
+              </div>
+              <div class="rounded-xl bg-zinc-800/80 border border-zinc-700 px-3 py-2 flex items-center justify-between text-xs">
+                <span class="text-zinc-300 font-medium">/system Partition</span>
+                <span class="text-[11px] text-zinc-400">Locked · Untouched</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- SCENE 4: Backup APK (Direct Binary Stream to PC Downloads) -->
+          <div id="scene-apk" class="scene-panel hidden w-full max-w-2xl flex-col gap-4">
+            <div class="rounded-2xl bg-zinc-900 border border-zinc-800 p-5 flex flex-col gap-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <div class="text-xs font-semibold text-white">Extracting Installer Package</div>
+                  <div class="font-mono text-[11px] text-zinc-400">/data/app/.../base.apk → com.facebook.katana.apk</div>
+                </div>
+                <span class="s4-pct font-mono text-sm font-bold text-emerald-400">100%</span>
+              </div>
+              <div class="h-2.5 w-full rounded-full bg-zinc-800 overflow-hidden">
+                <div class="s4-bar h-full bg-gradient-to-r from-[#F95B24] via-purple-500 to-emerald-400 rounded-full" style="width: 0%"></div>
+              </div>
+              <div class="s4-toast rounded-xl bg-emerald-500/15 border border-emerald-500/30 px-4 py-2.5 flex items-center justify-between text-xs">
+                <span class="font-semibold text-emerald-200">Saved locally: com.facebook.katana.apk</span>
+                <span class="text-[11px] text-emerald-300/90">0 KB uploaded to cloud</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
 
         <!-- Video Progress Scrubber -->
-        <div class="h-1 w-full bg-zinc-200/80 dark:bg-zinc-800">
+        <div class="h-1.5 w-full bg-zinc-800">
           <div id="flow-progress-bar" class="h-full bg-[#F95B24] transition-none" style="width: 0%"></div>
         </div>
       </div>
