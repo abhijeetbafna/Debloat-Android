@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="no-referrer" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self';" />
-  <title>Architecture &amp; Product Thinking — Debloat Android</title>
-  <meta name="description" content="Product strategy, system architecture, UX design decisions, and security boundaries behind Debloat Android." />
+  <title>Product Case Study — Debloat Android</title>
+  <meta name="description" content="Product case study and system overview for Debloat Android: problem, user journey, product decisions, and architecture." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23F95B24'/%3E%3Crect x='20' y='12' width='24' height='40' rx='5' fill='none' stroke='%23fff' stroke-width='4'/%3E%3Ccircle cx='32' cy='45' r='2.5' fill='%23fff'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="vendor/atlas-icons/style.css" />
   <link rel="stylesheet" href="vendor/tailwind.css" />
@@ -19,23 +19,22 @@
 
   <!-- Top Navigation -->
   <header class="sticky top-0 z-30 bg-white/85 dark:bg-zinc-950/85 backdrop-blur-md border-b border-zinc-200/80 dark:border-zinc-800">
-    <div class="max-w-[1280px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="max-w-[1120px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
       <a href="index.html" class="flex items-center gap-2.5">
         <div class="w-9 h-9 rounded-xl bg-[#F95B24] text-white grid place-items-center">
           <i class="at-mobile-portrait text-lg" aria-hidden="true"></i>
         </div>
         <div>
           <span class="font-display font-bold text-base tracking-tight text-zinc-900 dark:text-zinc-100">Debloat Android</span>
-          <span class="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 -mt-0.5">Product &amp; Architecture</span>
+          <span class="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 -mt-0.5">Product Case Study</span>
         </div>
       </a>
 
-      <nav aria-label="Architecture sections" class="bg-zinc-100/80 dark:bg-zinc-900 rounded-full p-1 border border-zinc-200/70 dark:border-zinc-800 flex flex-wrap items-center gap-1">
-        <a href="#product" class="nav-pill">Case Study</a>
-        <a href="#simulator" class="nav-pill">Live Flow</a>
-        <a href="#layers" class="nav-pill">System Layers</a>
-        <a href="#design" class="nav-pill">Design Decisions</a>
-        <a href="#security" class="nav-pill">Security</a>
+      <nav aria-label="Case study sections" class="bg-zinc-100/80 dark:bg-zinc-900 rounded-full p-1 border border-zinc-200/70 dark:border-zinc-800 flex flex-wrap items-center gap-1">
+        <a href="#overview" class="nav-pill">Overview</a>
+        <a href="#decisions" class="nav-pill">Key Decisions</a>
+        <a href="#how-it-works" class="nav-pill">How It Works</a>
+        <a href="#trust" class="nav-pill">Safety &amp; Privacy</a>
       </nav>
 
       <div class="flex items-center gap-2">
@@ -49,238 +48,164 @@
           </svg>
         </button>
         <a href="index.html" class="px-4 py-2 rounded-full bg-[#18181B] dark:bg-[#F95B24] hover:bg-zinc-800 dark:hover:bg-[#EA580C] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition">
-          <span>Open App</span>
+          <span>Try the App</span>
           <i class="at-arrow-up-right-circle" aria-hidden="true"></i>
         </a>
       </div>
     </div>
   </header>
 
-  <main class="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-6 py-8 flex flex-col gap-10">
+  <main class="relative z-10 max-w-[1120px] mx-auto px-4 sm:px-6 py-8 flex flex-col gap-10">
 
-    <!-- Android PM Case Study Hero -->
-    <section class="bg-white/90 dark:bg-zinc-900/90 backdrop-blur rounded-3xl border border-zinc-200/80 dark:border-zinc-800 p-6 sm:p-10 flex flex-col gap-6">
-      <div class="flex flex-wrap items-center gap-2 text-xs">
-        <span class="px-3 py-1 rounded-full bg-orange-50 dark:bg-orange-950/60 text-[#D9480F] dark:text-orange-300 font-semibold">Android Platform Case Study</span>
-        <span class="px-3 py-1 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 font-medium">Locked Bootloader · Play Integrity Safe · WebUSB</span>
+    <!-- 10-Second Summary Hero -->
+    <section id="overview" class="bg-white/90 dark:bg-zinc-900/90 backdrop-blur rounded-3xl border border-zinc-200/80 dark:border-zinc-800 p-6 sm:p-10 flex flex-col gap-6">
+      <div class="text-xs font-bold uppercase tracking-wider text-[#D9480F] dark:text-orange-400">
+        Product Case Study
       </div>
 
-      <div class="flex flex-col gap-3 max-w-3xl">
-        <h1 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100 leading-tight">
-          Why debloating Android shouldn't require rooting your phone or installing SDK tools.
-        </h1>
-        <p class="text-sm sm:text-base text-zinc-600 dark:text-zinc-300 leading-relaxed">
-          Preinstalled OEM and carrier apps live on read-only <code>/system</code> and <code>/product</code> partitions protected by <strong>dm-verity</strong>. Users want them gone, but unlocking the bootloader breaks banking apps (Play Integrity) and OTA updates, while desktop ADB terminals scare off everyday users.
+      <h1 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100 max-w-3xl leading-tight">
+        Clean up preinstalled Android bloatware in 2 minutes, straight from your browser.
+      </h1>
+
+      <p class="text-sm sm:text-base text-zinc-600 dark:text-zinc-300 max-w-2xl leading-relaxed">
+        New Android phones often come with preinstalled apps and ads you cannot uninstall from Settings. Normally, fixing this requires downloading developer software and typing risky terminal commands. I built a browser tool that makes it visual, safe, and reversible for anyone.
+      </p>
+
+      <!-- 3 Simple Highlights -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+        <div class="bg-zinc-50 dark:bg-zinc-800/60 rounded-2xl p-4 border border-zinc-200/70 dark:border-zinc-700/70">
+          <div class="font-display font-bold text-base text-zinc-900 dark:text-zinc-100">Nothing to Install</div>
+          <p class="text-xs text-zinc-600 dark:text-zinc-400 mt-1 leading-relaxed">
+            Plug your phone in via USB and run everything directly in Chrome or Edge.
+          </p>
+        </div>
+        <div class="bg-zinc-50 dark:bg-zinc-800/60 rounded-2xl p-4 border border-zinc-200/70 dark:border-zinc-700/70">
+          <div class="font-display font-bold text-base text-zinc-900 dark:text-zinc-100">Safe &amp; Reversible</div>
+          <p class="text-xs text-zinc-600 dark:text-zinc-400 mt-1 leading-relaxed">
+            Never voids your warranty or breaks banking apps. Any removed app can be restored in one click.
+          </p>
+        </div>
+        <div class="bg-zinc-50 dark:bg-zinc-800/60 rounded-2xl p-4 border border-zinc-200/70 dark:border-zinc-700/70">
+          <div class="font-display font-bold text-base text-zinc-900 dark:text-zinc-100">100% Private</div>
+          <p class="text-xs text-zinc-600 dark:text-zinc-400 mt-1 leading-relaxed">
+            No accounts, no backend servers, and no tracking. Your phone's data never leaves your computer.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Problem vs Solution -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="bg-white/90 dark:bg-zinc-900/90 backdrop-blur rounded-2xl p-6 border border-zinc-200/80 dark:border-zinc-800 flex flex-col gap-2.5">
+        <div class="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">The Problem</div>
+        <h2 class="font-display text-xl font-bold text-zinc-900 dark:text-zinc-100">Existing tools are built for engineers, not normal users.</h2>
+        <p class="text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">
+          To remove preinstalled apps today, users have to download developer SDKs, open a command line, guess cryptic package names (like <code>com.sec.android.app.sbrowser</code>), and hope they don't break their phone.
         </p>
       </div>
 
-      <!-- Core Android Platform Insight -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
-        <div class="bg-zinc-50 dark:bg-zinc-800/60 rounded-2xl p-4 border border-zinc-200/70 dark:border-zinc-700/70 flex flex-col gap-1.5">
-          <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">1. The Onboarding Drop-off</div>
-          <div class="font-display text-lg font-bold text-zinc-900 dark:text-zinc-100">15 min CLI → 2 clicks</div>
-          <p class="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-            Eliminates downloading <code>platform-tools</code>, editing OS PATHs, and typing raw shell commands by running ADB directly over browser WebUSB.
-          </p>
-        </div>
-
-        <div class="bg-zinc-50 dark:bg-zinc-800/60 rounded-2xl p-4 border border-zinc-200/70 dark:border-zinc-700/70 flex flex-col gap-1.5">
-          <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">2. The Platform Lever</div>
-          <div class="font-display text-lg font-bold text-zinc-900 dark:text-zinc-100">User 0 Isolation</div>
-          <p class="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-            Uses Android's multi-user <code>PackageManager</code> (<code>--user 0</code>) so bootloader, dm-verity, Play Integrity, and OTAs stay 100% intact.
-          </p>
-        </div>
-
-        <div class="bg-zinc-50 dark:bg-zinc-800/60 rounded-2xl p-4 border border-zinc-200/70 dark:border-zinc-700/70 flex flex-col gap-1.5">
-          <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">3. The Safety Net</div>
-          <div class="font-display text-lg font-bold text-zinc-900 dark:text-zinc-100">Stateless Rollback</div>
-          <p class="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-            Diffs <code>pm list packages</code> vs <code>-u</code> directly from the phone, so removed apps can be restored on any browser or laptop.
-          </p>
-        </div>
+      <div class="bg-white/90 dark:bg-zinc-900/90 backdrop-blur rounded-2xl p-6 border border-zinc-200/80 dark:border-zinc-800 flex flex-col gap-2.5">
+        <div class="text-xs font-bold uppercase tracking-wider text-[#D9480F] dark:text-orange-400">The Solution</div>
+        <h2 class="font-display text-xl font-bold text-zinc-900 dark:text-zinc-100">A guided dashboard with built-in guardrails.</h2>
+        <p class="text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">
+          Debloat Android translates technical package IDs into plain English, labels every app as <strong>Recommended</strong>, <strong>Advanced</strong>, or <strong>Expert</strong>, previews every action before running it, and includes a <strong>Try Demo</strong> mode so anyone can test it without a phone.
+        </p>
       </div>
     </section>
 
-    <!-- Section 1: Android PM Decision Framework -->
-    <section id="product" class="flex flex-col gap-4">
+    <!-- Key Product Decisions -->
+    <section id="decisions" class="flex flex-col gap-4">
       <div>
-        <div class="text-xs font-bold uppercase tracking-wider text-[#D9480F] dark:text-orange-400">01 · Product Decisions</div>
-        <h2 class="font-display text-2xl font-bold text-zinc-900 dark:text-zinc-100 mt-1">How We Designed Around Android's Constraints</h2>
+        <div class="text-xs font-bold uppercase tracking-wider text-[#D9480F] dark:text-orange-400">Product Thinking</div>
+        <h2 class="font-display text-2xl font-bold text-zinc-900 dark:text-zinc-100 mt-1">Four Key Decisions Behind the Product</h2>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <!-- Before vs After Journey -->
-        <div class="bg-white/90 dark:bg-zinc-900/90 backdrop-blur rounded-2xl p-5 border border-zinc-200/80 dark:border-zinc-800 flex flex-col gap-4">
-          <h3 class="font-display font-bold text-base text-zinc-900 dark:text-zinc-100">Traditional ADB vs. Debloat Android</h3>
-          <div class="flex flex-col gap-3 text-xs">
-            <div class="rounded-xl p-3.5 bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200/70 dark:border-zinc-700/70">
-              <div class="font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider text-[10px] mb-1">Before (Desktop CLI)</div>
-              <p class="text-zinc-700 dark:text-zinc-300 leading-relaxed">
-                Download Android SDK → extract zip → add to PATH → guess package names like <code>com.sec.android.app.sbrowser</code> → run blind terminal commands with no rollback list.
-              </p>
-            </div>
-            <div class="rounded-xl p-3.5 bg-orange-50/70 dark:bg-orange-950/30 border border-orange-200/80 dark:border-orange-800/60">
-              <div class="font-semibold text-[#D9480F] dark:text-orange-300 uppercase tracking-wider text-[10px] mb-1">After (Debloat Android)</div>
-              <p class="text-zinc-800 dark:text-zinc-200 leading-relaxed">
-                Plug in USB → approve RSA prompt → see human-readable names, safety tiers, and descriptions → preview exact <code>pm</code> commands → one-click Rollback anytime.
-              </p>
-            </div>
-          </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+        <div class="bg-white/90 dark:bg-zinc-900/90 backdrop-blur rounded-2xl p-5 border border-zinc-200/80 dark:border-zinc-800 flex flex-col gap-2">
+          <div class="font-display font-bold text-zinc-900 dark:text-zinc-100">1. Run in the browser instead of a desktop app</div>
+          <p class="text-xs sm:text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">
+            <strong>Why:</strong> Asking users to install software kills conversion. Using the browser's built-in USB support means it works immediately on Windows, Mac, and Linux with zero setup.
+          </p>
         </div>
 
-        <!-- Risk & Integrity Matrix -->
-        <div class="bg-white/90 dark:bg-zinc-900/90 backdrop-blur rounded-2xl p-5 border border-zinc-200/80 dark:border-zinc-800 flex flex-col gap-4">
-          <h3 class="font-display font-bold text-base text-zinc-900 dark:text-zinc-100">Android Integrity &amp; Scope Matrix</h3>
-          <div class="border border-zinc-200/80 dark:border-zinc-700/80 rounded-xl overflow-hidden text-xs">
-            <table class="w-full text-left border-collapse">
-              <thead class="bg-zinc-50 dark:bg-zinc-800/60 text-zinc-600 dark:text-zinc-300 border-b border-zinc-200/80 dark:border-zinc-700/80">
-                <tr>
-                  <th class="px-3 py-2 font-semibold">Approach</th>
-                  <th class="px-3 py-2 font-semibold">Play Integrity</th>
-                  <th class="px-3 py-2 font-semibold">OTAs</th>
-                  <th class="px-3 py-2 font-semibold">Reversible</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-zinc-100 dark:divide-zinc-800 text-zinc-700 dark:text-zinc-300">
-                <tr>
-                  <td class="px-3 py-2 font-medium">Root + <code>/system</code> delete</td>
-                  <td class="px-3 py-2 text-red-700 dark:text-red-400">Breaks</td>
-                  <td class="px-3 py-2 text-red-700 dark:text-red-400">Breaks</td>
-                  <td class="px-3 py-2 text-red-700 dark:text-red-400">Reflash</td>
-                </tr>
-                <tr class="bg-orange-50/40 dark:bg-orange-950/20">
-                  <td class="px-3 py-2 font-semibold text-zinc-900 dark:text-zinc-100"><code>pm uninstall --user 0</code></td>
-                  <td class="px-3 py-2 text-emerald-700 dark:text-emerald-400 font-semibold">Intact</td>
-                  <td class="px-3 py-2 text-emerald-700 dark:text-emerald-400 font-semibold">Intact</td>
-                  <td class="px-3 py-2 text-emerald-700 dark:text-emerald-400 font-semibold">Instant</td>
-                </tr>
-                <tr>
-                  <td class="px-3 py-2 font-medium"><code>pm disable-user</code></td>
-                  <td class="px-3 py-2 text-emerald-700 dark:text-emerald-400 font-semibold">Intact</td>
-                  <td class="px-3 py-2 text-emerald-700 dark:text-emerald-400 font-semibold">Intact</td>
-                  <td class="px-3 py-2 text-emerald-700 dark:text-emerald-400 font-semibold">Instant</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+        <div class="bg-white/90 dark:bg-zinc-900/90 backdrop-blur rounded-2xl p-5 border border-zinc-200/80 dark:border-zinc-800 flex flex-col gap-2">
+          <div class="font-display font-bold text-zinc-900 dark:text-zinc-100">2. Undo works even on a different laptop</div>
+          <p class="text-xs sm:text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">
+            <strong>Why:</strong> Instead of saving your removed-app history in the browser (which disappears if you clear history or switch computers), the app reads that list straight from your phone every time you plug in.
+          </p>
+        </div>
+
+        <div class="bg-white/90 dark:bg-zinc-900/90 backdrop-blur rounded-2xl p-5 border border-zinc-200/80 dark:border-zinc-800 flex flex-col gap-2">
+          <div class="font-display font-bold text-zinc-900 dark:text-zinc-100">3. Smart defaults &amp; plain-English warnings</div>
+          <p class="text-xs sm:text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">
+            <strong>Why:</strong> Users shouldn't have to guess what's safe. One click on <strong>Select Safe</strong> picks only low-risk bloatware, and the publisher filter only shows companies actually found on your phone.
+          </p>
+        </div>
+
+        <div class="bg-white/90 dark:bg-zinc-900/90 backdrop-blur rounded-2xl p-5 border border-zinc-200/80 dark:border-zinc-800 flex flex-col gap-2">
+          <div class="font-display font-bold text-zinc-900 dark:text-zinc-100">4. Built-in Demo Mode &amp; APK Backup</div>
+          <p class="text-xs sm:text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">
+            <strong>Why:</strong> First-time visitors want to see how a tool works before plugging in their personal phone. Demo Mode lets anyone explore the full flow, and <strong>Download APK</strong> lets cautious users save an app backup first.
+          </p>
         </div>
       </div>
     </section>
 
-    <!-- Section 2: Interactive JS Architecture Flow Simulator -->
-    <section id="simulator" class="bg-white/90 dark:bg-zinc-900/90 backdrop-blur rounded-2xl border border-zinc-200/80 dark:border-zinc-800 p-5 sm:p-6 flex flex-col gap-5">
+    <!-- Interactive Visual: How It Works -->
+    <section id="how-it-works" class="bg-white/90 dark:bg-zinc-900/90 backdrop-blur rounded-2xl border border-zinc-200/80 dark:border-zinc-800 p-5 sm:p-6 flex flex-col gap-5">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div class="text-xs font-bold uppercase tracking-wider text-[#D9480F] dark:text-orange-400">02 · Interactive Architecture Visual</div>
-          <h2 class="font-display text-2xl font-bold text-zinc-900 dark:text-zinc-100 mt-1">Live Data &amp; Control Flow Simulator</h2>
+          <div class="text-xs font-bold uppercase tracking-wider text-[#D9480F] dark:text-orange-400">Interactive Architecture</div>
+          <h2 class="font-display text-2xl font-bold text-zinc-900 dark:text-zinc-100 mt-1">How the App Works Under the Hood</h2>
         </div>
 
-        <div class="flex flex-wrap gap-1.5" role="group" aria-label="Architecture flow scenarios">
-          <button class="flow-btn nav-pill active" data-flow="handshake" type="button">1. WebUSB Auth</button>
-          <button class="flow-btn nav-pill" data-flow="scan" type="button">2. Package Diff Scan</button>
-          <button class="flow-btn nav-pill" data-flow="debloat" type="button">3. User 0 Debloat</button>
-          <button class="flow-btn nav-pill" data-flow="apk" type="button">4. APK Sync Pull</button>
+        <div class="flex flex-wrap gap-1.5" role="group" aria-label="User workflow steps">
+          <button class="flow-btn nav-pill active" data-flow="handshake" type="button">1. Connect Phone</button>
+          <button class="flow-btn nav-pill" data-flow="scan" type="button">2. Scan Apps</button>
+          <button class="flow-btn nav-pill" data-flow="debloat" type="button">3. Remove Safely</button>
+          <button class="flow-btn nav-pill" data-flow="apk" type="button">4. Backup APK</button>
         </div>
       </div>
 
       <div class="rounded-2xl bg-zinc-50 dark:bg-zinc-950/80 border border-zinc-200/80 dark:border-zinc-800 p-4 overflow-hidden">
-        <canvas id="flow-canvas" class="w-full h-[240px] block" aria-label="Interactive system architecture data flow animation"></canvas>
+        <canvas id="flow-canvas" class="w-full h-[220px] block" aria-label="Interactive system flow diagram"></canvas>
       </div>
 
-      <div id="flow-caption" class="text-xs sm:text-sm text-zinc-600 dark:text-zinc-300 bg-zinc-50 dark:bg-zinc-800/50 rounded-xl px-4 py-3 border border-zinc-200/60 dark:border-zinc-700/70">
-        Select a flow above to trace how commands, package lists, and binary APK streams move across the browser layers.
-      </div>
+      <div id="flow-caption" class="text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 bg-zinc-50 dark:bg-zinc-800/50 rounded-xl px-4 py-3 border border-zinc-200/60 dark:border-zinc-700/70"></div>
     </section>
 
-    <!-- Section 3: Layered System Architecture -->
-    <section id="layers" class="flex flex-col gap-4">
-      <div>
-        <div class="text-xs font-bold uppercase tracking-wider text-[#D9480F] dark:text-orange-400">03 · System Design</div>
-        <h2 class="font-display text-2xl font-bold text-zinc-900 dark:text-zinc-100 mt-1">Module Boundaries &amp; Responsibilities</h2>
+    <!-- Simple 3-Part Architecture + Safety & Privacy -->
+    <section id="trust" class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm">
+      <div class="bg-white/90 dark:bg-zinc-900/90 backdrop-blur rounded-2xl p-5 border border-zinc-200/80 dark:border-zinc-800 flex flex-col gap-2">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-[#D9480F] dark:text-orange-400">UI Layer</div>
+        <div class="font-display font-bold text-zinc-900 dark:text-zinc-100">Clean, Accessible Interface</div>
+        <p class="text-zinc-600 dark:text-zinc-300 leading-relaxed">
+          Light &amp; Dark mode, keyboard navigation, high-contrast labels, and subtle animations that respect reduced-motion settings.
+        </p>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm">
-        <div class="bg-white/90 dark:bg-zinc-900/90 backdrop-blur rounded-2xl p-5 border border-zinc-200/80 dark:border-zinc-800 flex flex-col gap-2.5">
-          <div class="text-[11px] font-bold uppercase tracking-wider text-[#D9480F] dark:text-orange-400">Presentation Layer</div>
-          <div class="font-mono text-xs text-zinc-800 dark:text-zinc-200">src/ui/app.js · src/styles/main.css</div>
-          <p class="text-zinc-600 dark:text-zinc-300 leading-relaxed">
-            Owns DOM bindings, Light/Dark theme persistence, SVG arc gauge &amp; category bars, <code>animejs</code> micro-transitions, and the interactive dot-matrix canvas. Never parses ADB stdout or builds shell strings directly.
-          </p>
-        </div>
-
-        <div class="bg-white/90 dark:bg-zinc-900/90 backdrop-blur rounded-2xl p-5 border border-zinc-200/80 dark:border-zinc-800 flex flex-col gap-2.5">
-          <div class="text-[11px] font-bold uppercase tracking-wider text-[#D9480F] dark:text-orange-400">Pure Domain Layer</div>
-          <div class="font-mono text-xs text-zinc-800 dark:text-zinc-200">src/domain/session.js · constants.js · bloatware-db.js</div>
-          <p class="text-zinc-600 dark:text-zinc-300 leading-relaxed">
-            DOM-free <code>DebloatSession</code> manages inventory sets, dynamic publisher filtering, <code>ActionPlan</code> command parity, MB→GB formatting, and 1 MB prototype-safe JSON preset imports. Fully unit-tested in Node.
-          </p>
-        </div>
-
-        <div class="bg-white/90 dark:bg-zinc-900/90 backdrop-blur rounded-2xl p-5 border border-zinc-200/80 dark:border-zinc-800 flex flex-col gap-2.5">
-          <div class="text-[11px] font-bold uppercase tracking-wider text-[#D9480F] dark:text-orange-400">ADB &amp; Transport Adapters</div>
-          <div class="font-mono text-xs text-zinc-800 dark:text-zinc-200">src/adb/client.js · vendor/adb.bundle.js</div>
-          <p class="text-zinc-600 dark:text-zinc-300 leading-relaxed">
-            <code>AdbDevice</code> centralizes <code>df</code>/<code>meminfo</code>/<code>pm</code> parsers, shell command execution, and <code>adb.sync()</code> APK pulling, delegating raw transport to <code>WebUsbTransport</code> or <code>DemoTransport</code>.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Section 4: UX & Design Decisions -->
-    <section id="design" class="flex flex-col gap-4">
-      <div>
-        <div class="text-xs font-bold uppercase tracking-wider text-[#D9480F] dark:text-orange-400">04 · Design &amp; UX Decisions</div>
-        <h2 class="font-display text-2xl font-bold text-zinc-900 dark:text-zinc-100 mt-1">Reducing Cognitive Load in Technical Workflows</h2>
+      <div class="bg-white/90 dark:bg-zinc-900/90 backdrop-blur rounded-2xl p-5 border border-zinc-200/80 dark:border-zinc-800 flex flex-col gap-2">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-[#D9480F] dark:text-orange-400">Logic Layer</div>
+        <div class="font-display font-bold text-zinc-900 dark:text-zinc-100">Isolated &amp; Tested Business Rules</div>
+        <p class="text-zinc-600 dark:text-zinc-300 leading-relaxed">
+          Filtering, safety ratings, preset import/export, and command previews live in pure JavaScript modules verified by automated unit and security tests.
+        </p>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
-        <div class="bg-white/90 dark:bg-zinc-900/90 backdrop-blur rounded-2xl p-5 border border-zinc-200/80 dark:border-zinc-800 flex flex-col gap-2">
-          <h3 class="font-display font-bold text-zinc-900 dark:text-zinc-100">Dynamic Publisher Filtering &amp; Unit Scaling</h3>
-          <p class="text-zinc-600 dark:text-zinc-300 leading-relaxed">
-            Instead of showing irrelevant phone OEMs in the filter dropdown, <code>getAvailablePublishers()</code> inspects only the active tab's detected packages. Sizes above 1024 MB automatically scale to GB, and every list row surfaces a plain-English description before selection.
-          </p>
-        </div>
-        <div class="bg-white/90 dark:bg-zinc-900/90 backdrop-blur rounded-2xl p-5 border border-zinc-200/80 dark:border-zinc-800 flex flex-col gap-2">
-          <h3 class="font-display font-bold text-zinc-900 dark:text-zinc-100">Preview-Before-Execute &amp; Accessible Contrast</h3>
-          <p class="text-zinc-600 dark:text-zinc-300 leading-relaxed">
-            Every destructive or restore action passes through a Preview &amp; Confirm modal showing exact <code>adb shell</code> commands. Both Light and Dark themes enforce WCAG AA contrast, keyboard navigation, and <code>prefers-reduced-motion</code> fallbacks.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Section 5: Security & Compliance Boundaries -->
-    <section id="security" class="bg-white/90 dark:bg-zinc-900/90 backdrop-blur rounded-2xl border border-zinc-200/80 dark:border-zinc-800 p-5 sm:p-6 flex flex-col gap-4">
-      <div>
-        <div class="text-xs font-bold uppercase tracking-wider text-[#D9480F] dark:text-orange-400">05 · Cybersecurity &amp; Privacy</div>
-        <h2 class="font-display text-2xl font-bold text-zinc-900 dark:text-zinc-100 mt-1">Zero-Trust Client-Side Safeguards</h2>
-      </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-        <div class="bg-zinc-50 dark:bg-zinc-800/60 rounded-xl p-3.5 border border-zinc-200/60 dark:border-zinc-700/70">
-          <div class="font-semibold text-zinc-900 dark:text-zinc-100 mb-1">Strict CSP &amp; Self-Hosted</div>
-          <p class="text-zinc-600 dark:text-zinc-400"><code>script-src 'self'</code>, <code>connect-src 'self'</code>, <code>object-src 'none'</code>. Zero external CDNs.</p>
-        </div>
-        <div class="bg-zinc-50 dark:bg-zinc-800/60 rounded-xl p-3.5 border border-zinc-200/60 dark:border-zinc-700/70">
-          <div class="font-semibold text-zinc-900 dark:text-zinc-100 mb-1">Command Injection Guard</div>
-          <p class="text-zinc-600 dark:text-zinc-400">All package IDs validated against <code>^[a-zA-Z0-9._-]+$</code> before shell interpolation.</p>
-        </div>
-        <div class="bg-zinc-50 dark:bg-zinc-800/60 rounded-xl p-3.5 border border-zinc-200/60 dark:border-zinc-700/70">
-          <div class="font-semibold text-zinc-900 dark:text-zinc-100 mb-1">Safe Preset Parsing</div>
-          <p class="text-zinc-600 dark:text-zinc-400">1 MB file cap + JSON reviver stripping <code>__proto__</code>, <code>constructor</code>, and <code>prototype</code>.</p>
-        </div>
-        <div class="bg-zinc-50 dark:bg-zinc-800/60 rounded-xl p-3.5 border border-zinc-200/60 dark:border-zinc-700/70">
-          <div class="font-semibold text-zinc-900 dark:text-zinc-100 mb-1">8/8 Automated Tests</div>
-          <p class="text-zinc-600 dark:text-zinc-400">Unit, regression, and static security tests run via <code>node --test tests/core.test.mjs</code>.</p>
-        </div>
+      <div class="bg-white/90 dark:bg-zinc-900/90 backdrop-blur rounded-2xl p-5 border border-zinc-200/80 dark:border-zinc-800 flex flex-col gap-2">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-[#D9480F] dark:text-orange-400">Security &amp; Privacy</div>
+        <div class="font-display font-bold text-zinc-900 dark:text-zinc-100">Zero External Servers</div>
+        <p class="text-zinc-600 dark:text-zinc-300 leading-relaxed">
+          All libraries are bundled locally with strict security policies. Every package name is validated before running, and stored USB keys can be wiped in one click.
+        </p>
       </div>
     </section>
 
   </main>
 
-  <footer class="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-6 pb-8 pt-2">
+  <footer class="relative z-10 max-w-[1120px] mx-auto px-4 sm:px-6 pb-8 pt-2">
     <div class="bg-white/85 dark:bg-zinc-900/90 backdrop-blur-md rounded-2xl border border-zinc-200/80 dark:border-zinc-800 px-6 py-4 flex flex-wrap items-center justify-between gap-3 text-xs text-zinc-600 dark:text-zinc-400">
-      <span>Debloat Android · Product &amp; System Architecture</span>
+      <span>Debloat Android · Product Case Study</span>
       <div class="flex items-center gap-4">
         <a href="index.html" class="font-semibold text-zinc-900 dark:text-zinc-100 hover:text-[#D9480F] dark:hover:text-orange-400 transition">Back to App</a>
         <a href="https://github.com/abhijeetbafna/Debloat-Android" target="_blank" rel="noopener noreferrer" class="hover:text-zinc-900 dark:hover:text-zinc-100 transition">GitHub</a>

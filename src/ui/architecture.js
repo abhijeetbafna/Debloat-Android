@@ -38,21 +38,21 @@ btnThemeToggle?.addEventListener("click", () => {
 const FLOWS = {
   handshake: {
     caption:
-      "WebUSB Handshake: Browser prompts USB picker → AdbDaemonTransport generates/loads RSA keypair from IndexedDB → Android displays 'Allow USB debugging' → authenticated ADB session established.",
-    packetLabel: "RSA AUTH",
-    nodes: ["Browser UI", "AdbDevice", "WebUSB API", "IndexedDB", "Android Phone"],
+      "1. Connect Phone: You click Connect USB, pick your phone in Chrome's popup, and tap Allow on your phone. A local key is saved in your browser so you don't have to re-approve next time.",
+    packetLabel: "USB Auth",
+    nodes: ["Your Browser", "USB Picker", "Local Key", "Phone Prompt", "Connected"],
     activeEdges: [
       [0, 1],
       [1, 2],
       [2, 3],
-      [2, 4],
+      [3, 4],
     ],
   },
   scan: {
     caption:
-      "Package Diff Scan: AdbDevice runs `pm list packages` (active) and `pm list packages -u` (all known) in parallel → DebloatSession diffs both sets so removed apps always appear in Rollback on any laptop.",
-    packetLabel: "pm list -u",
-    nodes: ["Browser UI", "DebloatSession", "AdbDevice", "WebUSB", "Package Mgr"],
+      "2. Scan Apps: The app asks your phone for active apps and previously removed apps, then matches them against a curated safety catalog so you see clear names and risk levels.",
+    packetLabel: "App List",
+    nodes: ["Phone", "App Scanner", "Safety Catalog", "Filter Rules", "Dashboard"],
     activeEdges: [
       [0, 1],
       [1, 2],
@@ -62,9 +62,9 @@ const FLOWS = {
   },
   debloat: {
     caption:
-      "User 0 Debloat: ActionPlan builds preview commands → assertValidPackageId() enforces /^[a-zA-Z0-9._-]+$/ → AdbDevice executes `pm uninstall -k --user 0` without touching /system.",
-    packetLabel: "pm uninstall",
-    nodes: ["Preview Modal", "ActionPlan", "Regex Guard", "AdbDevice", "User 0 Profile"],
+      "3. Remove Safely: Before anything changes, you review the exact commands in a Preview popup. Apps are removed only from your user profile—keeping phone updates and banking apps intact.",
+    packetLabel: "Safe Remove",
+    nodes: ["Your Selection", "Preview Modal", "Safety Check", "USB Command", "Cleaned"],
     activeEdges: [
       [0, 1],
       [1, 2],
@@ -74,9 +74,9 @@ const FLOWS = {
   },
   apk: {
     caption:
-      "APK Sync Pull: AdbDevice queries `pm path <pkg>` → opens binary `adb.sync()` stream → reads base.apk chunks into a local Blob → browser downloads `<pkg>.apk` with zero server hops.",
-    packetLabel: "base.apk",
-    nodes: ["Download Btn", "AdbDevice", "pm path", "adb.sync()", "Local Blob"],
+      "4. Backup APK: Need a copy of an app before removing it? Click Download APK to pull the installer file straight from your phone to your computer with zero cloud uploads.",
+    packetLabel: "app.apk",
+    nodes: ["Selected App", "Find File", "USB Stream", "Browser Blob", "Saved to PC"],
     activeEdges: [
       [0, 1],
       [1, 2],
