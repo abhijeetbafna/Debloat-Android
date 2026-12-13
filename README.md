@@ -27,7 +27,7 @@ If you do not have a phone plugged in, click **Try Demo** in the top bar to load
 
 1. **Connect:** Click **Connect USB**, pick your phone in the browser's USB prompt, and tap **Allow** on the phone's RSA debugging prompt. Your browser stores the generated RSA keypair in local `IndexedDB` (`ZeroInstallAndroidDebloater`) so you do not have to re-approve on every reconnect.
 2. **Scan:** Debloat Android runs `pm list packages` and `pm list packages -u` over WebUSB, along with `df -k /data` and `cat /proc/meminfo` for free storage and RAM.
-3. **Filter and Select:** Browse detected bloatware in **Dashboard**, previously removed apps in **Rollback**, or every package on the device in **All Apps**. Click **Device Info** in the top bar to inspect model, codename, Android/SDK version, security patch, build ID, CPU ABI, kernel, battery, storage, and RAM. You can filter by brand, safety tier, or search text, or click **Select Safe** to select all visible `Recommended` packages.
+3. **Filter, Inspect, and Select:** Browse detected bloatware in **Dashboard**, previously removed apps in **Rollback**, or every package on the device in **All Apps**. Click **Device Info** in the top bar to inspect model, codename, Android/SDK version, security patch, build ID, CPU ABI, kernel, battery, storage, and RAM, or **Architecture** to inspect the client-side layers and security boundaries. You can filter by publisher (populated dynamically from the active tab), safety tier, or search text, or click **Select Safe** to select all visible `Recommended` packages.
 4. **Download APKs:** Select one or more installed packages and click **Download APK** to pull the package's `base.apk` over WebUSB ADB (`pm path` + ADB sync) directly to your computer.
 5. **Preview and Run:** Click **Preview** to review the exact `adb shell` commands before anything runs on the phone:
    - **Uninstall for User 0:** `pm uninstall -k --user 0 <package>`
@@ -50,7 +50,7 @@ Debloat Android never requires root and never modifies the read-only `/system` p
 - **Input validation:** Every package ID is checked against `^[a-zA-Z0-9._-]+$` before constructing shell commands or importing JSON presets. Preset imports also enforce a 1 MB size limit and strip `__proto__`, `constructor`, and `prototype` keys.
 - **XSS protection:** Package names, IDs, descriptions, and command previews are escaped before rendering.
 
-See [SECURITY.md](SECURITY.md) for vulnerability reporting and [docs/PRIVACY_AND_SECURITY.md](docs/PRIVACY_AND_SECURITY.md) for the full privacy notice.
+- **Unit, Regression & Security Tests:** `tests/core.test.mjs` includes 8 automated tests covering package ID injection guards, ADB stdout parsers, `DebloatSession` state and publisher filtering, `ActionPlan` command parity, preset import/export security limits, and static CSP/referrer/dependency checks.
 
 ## Project Structure
 

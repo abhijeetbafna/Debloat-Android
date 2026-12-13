@@ -1,5 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 import {
   AdbDevice,
@@ -177,4 +180,37 @@ test("resolveActionPlan, getAvailableBrands, and getOemGuidance work consistentl
   assert.deepEqual(formatSizeMb(1562), { value: "1.53", unit: "GB" });
   assert.equal(formatSizeText(955), "955 MB");
   assert.equal(formatSizeText(2048), "2.00 GB");
+});
+
+test("Regression: getAvailablePublishers pins synthetic labels last and returns empty before scan", () => {
+  const session = new DebloatSession();
+  assert.deepEqual(session.getAvailablePublishers(), []);
+
+  session.installedSet = new Set(["com.android.settings", "com.facebook.katana"]);
+  session.allKnownSet = new Set(["com.android.settings", "com.facebook.katana", "com.custom.unlisted"]);
+  session.setTab("all");
+  assert.deepEqual(session.getAvailablePublishers(), ["Third-Party", "System / User"]);
+
+  session.setTab("restorable");
+  assert.deepEqual(session.getAvailablePublishers(), ["Device"]);
+});
+
+test("Security Regression: CSP, referrer policy, zero external scripts/styles, and no eval", () => {
+  const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+  const html = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
+
+  assert.match(html, /http-equiv="Content-Security-Policy"[^>]*script-src 'self'/);
+  assert.match(html, /http-equiv="Content-Security-Policy"[^>]*object-src 'none'/);
+  assert.match(html, /name="referrer"\s+content="no-referrer"/);
+  assert.equal(/<(script|link)[^>]+(src|href)=["']https?:\/\//i.test(html), false);
+
+  const externalLinks = html.match(/<a\b[^>]*href="https?:\/\/[^"]+"[^>]*>/gi) || [];
+  for (const tag of externalLinks) {
+    assert.match(tag, /rel="noopener noreferrer"/);
+  }
+
+  for (const rel of ["src/adb/client.js", "src/domain/constants.js", "src/domain/session.js", "src/ui/app.js"]) {
+    const code = fs.readFileSync(path.join(rootDir, rel), "utf8");
+    assert.equal(/\beval\s*\(|new\s+Function\s*\(/.test(code), false, `${rel} must not use eval/Function`);
+  }
 });

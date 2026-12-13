@@ -44,6 +44,8 @@ const els = {
   deviceInfoCard: document.getElementById("device-info-card"),
   deviceInfoGrid: document.getElementById("device-info-grid"),
   deviceInfoTransport: document.getElementById("device-info-transport"),
+  btnToggleArch: document.getElementById("btn-toggle-arch"),
+  archCard: document.getElementById("architecture-card"),
   btnToggleConsole: document.getElementById("btn-toggle-console"),
   consoleCard: document.getElementById("console-card"),
 
@@ -103,6 +105,7 @@ const els = {
   btnFooterGuide: document.getElementById("btn-footer-guide"),
   btnFooterClearKeys: document.getElementById("btn-footer-clear-keys"),
   btnFooterDevice: document.getElementById("btn-footer-device"),
+  btnFooterArch: document.getElementById("btn-footer-arch"),
   btnFooterDemo: document.getElementById("btn-footer-demo"),
   btnFooterConsole: document.getElementById("btn-footer-console"),
   btnClosePrivacy: document.getElementById("btn-close-privacy"),
@@ -872,25 +875,28 @@ els.btnClearLog.addEventListener("click", () => {
   els.adbLog.innerHTML = "";
 });
 
-els.btnToggleDevice.addEventListener("click", () => {
-  const hidden = els.deviceInfoCard.classList.toggle("hidden");
-  els.btnToggleDevice.classList.toggle("active", !hidden);
-  els.btnToggleDevice.setAttribute("aria-pressed", String(!hidden));
+function togglePanel(button, panel, yOffset = -6, onOpen = null) {
+  const hidden = panel.classList.toggle("hidden");
+  panel.classList.toggle("flex", !hidden && panel.id === "architecture-card");
+  button.classList.toggle("active", !hidden);
+  button.setAttribute("aria-pressed", String(!hidden));
   if (!hidden) {
-    renderDeviceInfo();
-    runAnimation(els.deviceInfoCard, { opacity: [0, 1], translateY: [-6, 0], duration: 180, ease: "outQuad" });
-    els.deviceInfoCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    if (onOpen) onOpen();
+    runAnimation(panel, { opacity: [0, 1], translateY: [yOffset, 0], duration: 180, ease: "outQuad" });
+    panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
+}
+
+els.btnToggleDevice.addEventListener("click", () => {
+  togglePanel(els.btnToggleDevice, els.deviceInfoCard, -6, renderDeviceInfo);
+});
+
+els.btnToggleArch.addEventListener("click", () => {
+  togglePanel(els.btnToggleArch, els.archCard, -6);
 });
 
 els.btnToggleConsole.addEventListener("click", () => {
-  const hidden = els.consoleCard.classList.toggle("hidden");
-  els.btnToggleConsole.classList.toggle("active", !hidden);
-  els.btnToggleConsole.setAttribute("aria-pressed", String(!hidden));
-  if (!hidden) {
-    runAnimation(els.consoleCard, { opacity: [0, 1], translateY: [6, 0], duration: 180, ease: "outQuad" });
-    els.consoleCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  }
+  togglePanel(els.btnToggleConsole, els.consoleCard, 6);
 });
 
 document.querySelectorAll(".nav-pill[data-tab]").forEach((tabEl) => {
@@ -1004,6 +1010,13 @@ els.btnFooterDevice?.addEventListener("click", () => {
     els.btnToggleDevice.click();
   } else {
     els.deviceInfoCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+});
+els.btnFooterArch?.addEventListener("click", () => {
+  if (els.archCard.classList.contains("hidden")) {
+    els.btnToggleArch.click();
+  } else {
+    els.archCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 });
 els.btnFooterConsole?.addEventListener("click", () => {
