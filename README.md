@@ -56,7 +56,8 @@ Debloat Android never requires root and never modifies the read-only `/system` p
 
 ```text
 .
-├── index.html                   # App shell, CSP, modals, and layout
+├── index.html                   # Main debloater app shell, CSP, modals, and layout
+├── architecture.html            # Standalone PM case study, live flow simulator, and architecture page
 ├── README.md                    # Documentation
 ├── SECURITY.md                  # Security reporting policy
 ├── robots.txt
@@ -73,7 +74,9 @@ Debloat Android never requires root and never modifies the read-only `/system` p
 │   ├── styles/
 │   │   └── main.css             # Custom component styles
 │   └── ui/
-│       └── app.js               # DOM bindings, rendering, and event handlers
+│       ├── app.js               # DOM bindings, rendering, and event handlers
+│       ├── architecture.js      # Interactive architecture flow simulator and page script
+│       └── dot-matrix.js        # Interactive dot-matrix grid with pointer ripple background
 ├── tests/
 │   └── core.test.mjs            # Unit tests (Node built-in test runner)
 └── vendor/
