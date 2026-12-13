@@ -1,40 +1,90 @@
-# DebloatOS — Zero-Install WebUSB Android Debloater
+# DebloatOS
 
-**DebloatOS** is a 100% browser-based, plug-and-play Android debloater powered by **WebUSB** (`@yume-chan/adb`). Visitors do **not** need to install `adb`, Node.js, Python, or any desktop software — just enable USB Debugging on your Android phone, connect via USB, and debloat safely from Chrome, Edge, or Brave.
+DebloatOS is a browser-based Android debloater that runs over WebUSB. It lets you inspect, uninstall, disable, or restore preinstalled apps on an Android phone from Chrome, Edge, or Brave without installing desktop ADB (`platform-tools`), Node.js, or Python on the host machine.
 
----
+All code, styles, icons, and WebUSB ADB libraries are served from this repository. Nothing is sent to a backend server, and no external CDN scripts are loaded at runtime.
 
-## Key Features
+## Requirements
 
-- **Zero-Install WebUSB ADB:** Connects directly from Chromium browsers (`https://` or `http://localhost`) with `IndexedDB` RSA key persistence and USB hot-plugging (`getDevices` / `trackDevices`).
-- **Curated Bloatware Scanner:** Scans `pm list packages` and `pm list packages -u` against a categorized database covering **Samsung**, **Xiaomi (MIUI/HyperOS)**, **Google**, **Motorola**, **Vivo**, **Oppo / OnePlus**, **Carrier**, and **Third-Party** preloads.
-- **Visual Recovery Dashboard:**
-  - **Storage Recovery** card with a 7-bar category breakdown chart (`Social`, `OEM`, `Telemetry`, `Media`, `Cloud`, `Carrier`, `AI`).
-  - **Bloatware Scan** 20-segment semicircular gauge + live device `Storage Free` and `RAM Free` telemetry (`df -k /data` & `cat /proc/meminfo`).
-  - **OEM Insight** card with one-click **Select Safe** and manufacturer-specific guidance.
-- **Preview & Confirm Safety Flow:** Inspect exact `pm uninstall -k --user 0` or `pm disable-user --user 0` commands before executing.
-- **One-Click Rollback:** Restore previously uninstalled apps via `cmd package install-existing`.
-- **JSON Preset Export / Import:** Save or share your debloated package list as a `.json` backup.
-- **Built-in Demo Mode:** Test the full scan, preview, removal, and rollback workflow without plugging in a phone.
+- **Browser:** Google Chrome, Microsoft Edge, or Brave (WebUSB is not supported in Firefox or Safari).
+- **Origin:** Must be served over `https://` or `http://localhost` (WebUSB requires a secure context).
+- **Phone:** Android device with **USB Debugging** enabled in Developer Options and a data-capable USB cable.
+- **No competing ADB server:** If you have desktop `adb` running, run `adb kill-server` first so the browser can claim the USB interface.
 
----
+## How to Run Locally
 
-## Tech Stack
-
-- **Protocol:** `@yume-chan/adb`, `@yume-chan/adb-daemon-webusb`, `@yume-chan/adb-credential-web` (loaded via `esm.sh`)
-- **UI & Styling:** Tailwind CSS + light Bento dashboard design
-- **Icons & Typography:** [Atlas Icons](https://github.com/Vectopus/Atlas-icons-font) (`@vectopus/atlas-icons`) + Plus Jakarta Sans / Inter
-
----
-
-## Quick Start (Local or Static Hosting)
-
-WebUSB requires a secure context (`https://` or `http://localhost`). Host the static files on **GitHub Pages**, **Cloudflare Pages**, **Netlify**, or **Gitea Pages**, or run locally:
+Serve the repository folder with any static HTTP server:
 
 ```bash
-python3 -m http.server 8766
+python -m http.server 6919
 ```
 
-Then open **http://localhost:8766** in **Google Chrome**, **Microsoft Edge**, or **Brave**.
+Then open `http://localhost:6919` in Chrome, Edge, or Brave.
 
-> **Tip:** If you have desktop `adb` running in the background, run `adb kill-server` first so your browser can claim the USB interface.
+If you do not have a phone plugged in, click **Try Demo** in the top bar to load a simulated Samsung Galaxy S24 and test scanning, filtering, command preview, removal, and rollback.
+
+## How It Works
+
+1. **Connect:** Click **Connect USB**, pick your phone in the browser's USB prompt, and tap **Allow** on the phone's RSA debugging prompt. Your browser stores the generated RSA keypair in local `IndexedDB` (`ZeroInstallAndroidDebloater`) so you do not have to re-approve on every reconnect.
+2. **Scan:** DebloatOS runs `pm list packages` and `pm list packages -u` over WebUSB, along with `df -k /data` and `cat /proc/meminfo` for free storage and RAM.
+3. **Filter and Select:** Browse detected bloatware in **Dashboard**, previously removed apps in **Rollback**, or every package on the device in **All Apps**. You can filter by brand, safety tier, or search text, or click **Select Safe** to select all visible `Recommended` packages.
+4. **Preview and Run:** Click **Preview** to review the exact `adb shell` commands before anything runs on the phone:
+   - **Uninstall for User 0:** `pm uninstall -k --user 0 <package>`
+   - **Disable Only:** `pm disable-user --user 0 <package>`
+5. **Rollback:** Switch to the **Rollback** tab, select any uninstalled package, and click **Restore** (`cmd package install-existing <package>`).
+6. **Presets and Key Cleanup:** Export or import package selections as `.json` files. To delete your stored ADB RSA keys from the browser, open **Privacy & Security Notice** in the footer and click **Clear Local ADB Keys**.
+
+## Safety Tiers and Limitations
+
+- **Recommended:** Third-party preloads, adware stubs, and optional companion apps that can be removed without affecting core OS behavior.
+- **Advanced:** OEM features (such as Bixby, Game Optimizing Service, or Samsung Cloud) that are safe to remove only if you do not use them.
+- **Expert:** Packages that other apps or system flows may depend on. Review carefully before removing.
+
+DebloatOS never requires root and never modifies the read-only `/system` partition. Removing a package for user 0 hides it from your user profile and stops it from running, and a factory reset restores all system apps.
+
+## Security Model
+
+- **Self-hosted assets:** `@yume-chan/adb`, `@yume-chan/adb-daemon-webusb`, `@yume-chan/adb-credential-web`, compiled Tailwind CSS, and Atlas Icons are bundled locally in `vendor/`.
+- **Strict Content Security Policy:** `index.html` enforces `default-src 'self'`, `script-src 'self'`, `style-src 'self' 'unsafe-inline'`, `img-src 'self' data:`, `font-src 'self'`, `connect-src 'self'`, `object-src 'none'`, and `base-uri 'self'`, alongside `<meta name="referrer" content="no-referrer">`.
+- **Input validation:** Every package ID is checked against `^[a-zA-Z0-9._-]+$` before constructing shell commands or importing JSON presets. Preset imports also enforce a 1 MB size limit and strip `__proto__`, `constructor`, and `prototype` keys.
+- **XSS protection:** Package names, IDs, descriptions, and command previews are escaped before rendering.
+
+See [SECURITY.md](SECURITY.md) for vulnerability reporting and [docs/PRIVACY_AND_SECURITY.md](docs/PRIVACY_AND_SECURITY.md) for the full privacy notice.
+
+## Project Structure
+
+```text
+.
+├── index.html                   # App shell, CSP, modals, and layout
+├── README.md                    # Documentation
+├── SECURITY.md                  # Security reporting policy
+├── robots.txt
+├── docs/
+│   ├── PRIVACY_AND_SECURITY.md  # Local-first privacy and security details
+│   └── THIRD_PARTY_NOTICES.md   # MIT licenses for bundled packages
+├── src/
+│   ├── adb/
+│   │   └── client.js            # AdbDevice, WebUsbTransport, DemoTransport, and stdout parsers
+│   ├── domain/
+│   │   ├── bloatware-db.js      # Curated package catalog and safety tiers
+│   │   ├── constants.js         # Package ID regex, ADB command templates, and limits
+│   │   └── session.js           # DebloatSession state, filters, metrics, presets, ActionPlan
+│   ├── styles/
+│   │   └── main.css             # Custom component styles
+│   └── ui/
+│       └── app.js               # DOM bindings, rendering, and event handlers
+├── tests/
+│   └── core.test.mjs            # Unit tests (Node built-in test runner)
+└── vendor/
+    ├── adb.bundle.js            # Bundled @yume-chan/adb* WebUSB runtime
+    ├── tailwind.css             # Compiled static Tailwind CSS
+    └── atlas-icons/             # Local icon font and CSS
+```
+
+## Running Tests
+
+Requires Node.js 20+:
+
+```bash
+node --test tests/core.test.mjs
+```

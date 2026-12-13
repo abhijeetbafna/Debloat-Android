@@ -2,7 +2,7 @@
 
 **Effective Date:** December 7, 2026  
 **Application:** DebloatOS — Zero-Install WebUSB Android Debloater  
-**Repository:** https://gitea.com/abhijeetbafna/debloat-os
+**Repository:** https://github.com/abhijeetbafna/Deloat-Android
 
 > **Important Notice:** This document describes the data handling, security controls, and terms of use for DebloatOS. It is provided for transparency and informational purposes and does not constitute formal legal advice.
 
@@ -25,18 +25,9 @@ DebloatOS is a **100% client-side, static web application**. There is no backend
 
 ---
 
-## 3. Third-Party Content Delivery Networks (CDNs)
+## 3. Self-Hosted Assets & Strict Content Security Policy
 
-While DebloatOS itself operates no backend, loading the static web page in your browser fetches open-source libraries, stylesheets, icons, and fonts from the following third-party CDNs:
-
-| Provider | Purpose | Data Exposed to Provider |
-|---|---|---|
-| `esm.sh` | Loads `@yume-chan/adb`, `@yume-chan/adb-daemon-webusb`, and `@yume-chan/adb-credential-web` | Standard HTTP request metadata (IP address, User-Agent, referrer) |
-| `cdn.tailwindcss.com` | Loads Tailwind CSS runtime | Standard HTTP request metadata |
-| `unpkg.com` | Loads `@vectopus/atlas-icons` icon font | Standard HTTP request metadata |
-| `fonts.googleapis.com` / `fonts.gstatic.com` | Loads Inter & Plus Jakarta Sans fonts | Standard HTTP request metadata |
-
-Each third-party provider processes standard HTTP access logs under its own privacy policy. If you self-host all assets offline/locally, zero external network requests are made.
+All client libraries (`@yume-chan/adb`, `@yume-chan/adb-daemon-webusb`, `@yume-chan/adb-credential-web`), compiled Tailwind CSS, and `@vectopus/atlas-icons` fonts are bundled and served locally from `vendor/` on the same origin. DebloatOS enforces a strict Content Security Policy (`default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'`) and `<meta name="referrer" content="no-referrer">`, so **zero external CDN requests** are made at runtime. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for open-source licenses.
 
 ---
 
@@ -54,7 +45,7 @@ Each third-party provider processes standard HTTP access logs under its own priv
 ## 5. Your Privacy Rights (GDPR, CCPA/CPRA & Global Frameworks)
 
 Because DebloatOS does not collect, store, sell, or share personal data on any server:
-- **Access, Portability & Deletion:** All local state lives solely in your browser session (`IndexedDB` and in-memory). Clearing your browser's site data for this origin permanently deletes any stored ADB RSA keys.
+- **Access, Portability & Deletion:** All local state lives solely in your browser session (`IndexedDB` and in-memory). Use the **Clear Local ADB Keys** button in the Privacy & Security modal (or clear your browser's site data) to permanently delete stored ADB RSA keys.
 - **No Sale or Sharing of Personal Data:** DebloatOS never sells or shares personal information with third parties.
 
 ---
@@ -76,4 +67,4 @@ DebloatOS is a technical utility not directed at children under the age of 13 (o
 
 ## 8. Contact & Security Reporting
 
-Questions, privacy inquiries, or security vulnerability reports may be submitted via the project repository at https://gitea.com/abhijeetbafna/debloat-os.
+Questions, privacy inquiries, or security vulnerability reports may be submitted via the project repository at https://github.com/abhijeetbafna/Deloat-Android (see [SECURITY.md](../SECURITY.md) for private vulnerability reporting).
