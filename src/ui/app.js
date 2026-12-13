@@ -1,6 +1,6 @@
 import { animate, stagger } from "../../vendor/anime.bundle.js";
 import { DemoAdbClient, WebUsbAdbClient, isWebUsbSupported, watchWebUsbDevices } from "../adb/client.js";
-import { ADB_CREDENTIAL_DB_NAME, MAX_PRESET_BYTES } from "../domain/constants.js";
+import { ADB_CREDENTIAL_DB_NAME, MAX_PRESET_BYTES, formatSizeMb, formatSizeText } from "../domain/constants.js";
 import { DebloatSession, getOemGuidance, resolveActionPlan } from "../domain/session.js";
 
 const prefersReducedMotion = () =>
@@ -26,8 +26,6 @@ const els = {
   btnThemeToggle: document.getElementById("btn-theme-toggle"),
   iconSun: document.getElementById("icon-sun"),
   iconMoon: document.getElementById("icon-moon"),
-  footerStatusDot: document.getElementById("footer-status-dot"),
-  footerSessionStatus: document.getElementById("footer-session-status"),
   btnConnect: document.getElementById("btn-connect"),
   btnDemo: document.getElementById("btn-demo"),
   btnDisconnect: document.getElementById("btn-disconnect"),
@@ -54,6 +52,7 @@ const els = {
   deviceMeta: document.getElementById("device-meta"),
 
   metricStorage: document.getElementById("metric-storage"),
+  metricStorageUnit: document.getElementById("metric-storage-unit"),
   metricStorageSub: document.getElementById("metric-storage-sub"),
   metricRam: document.getElementById("metric-ram"),
   metricDetected: document.getElementById("metric-detected"),
@@ -63,7 +62,7 @@ const els = {
   statStorageFree: document.getElementById("stat-storage-free"),
   statRamFree: document.getElementById("stat-ram-free"),
   categoryBars: document.getElementById("category-bars"),
-  scanBreakdownBar: document.getElementById("scan-breakdown-bar"),
+  gaugeSegments: document.getElementById("gauge-segments"),
   countRec: document.getElementById("count-rec"),
   countAdv: document.getElementById("count-adv"),
   countExp: document.getElementById("count-exp"),
@@ -197,9 +196,9 @@ function renderCategoryBars(totals) {
           : isPeak
             ? "bg-[#F95B24]"
             : "bg-orange-300 dark:bg-orange-400/80";
-      const valLabel = t.mb > 0 ? `${t.mb}` : "";
+      const valLabel = t.mb > 0 ? (t.mb > 1024 ? formatSizeText(t.mb) : `${t.mb}`) : "";
       return `
-        <div class="flex flex-col items-center gap-1 h-full justify-end" title="${escapeHtml(t.key)}: ~${escapeHtml(t.mb)} MB">
+        <div class="flex flex-col items-center gap-1 h-full justify-end" title="${escapeHtml(t.key)}: ~${escapeHtml(formatSizeText(t.mb))}">
           <span class="text-[10px] font-semibold text-zinc-600 dark:text-zinc-300 tabular-nums leading-none h-3">${escapeHtml(valLabel)}</span>
           <div class="cat-bar w-full rounded-md ${barBg} origin-bottom" style="height: ${pct}%"></div>
           <span class="text-[10px] font-medium text-zinc-500 dark:text-zinc-400">${escapeHtml(t.label)}</span>
@@ -217,24 +216,43 @@ function renderCategoryBars(totals) {
   });
 }
 
-function renderBreakdownBar(detectedCount, recCount, advCount, expCount) {
+function renderGauge(detectedCount, recCount, advCount, expCount) {
   els.countRec.textContent = recCount;
   els.countAdv.textContent = advCount;
   els.countExp.textContent = expCount;
 
-  if (detectedCount === 0) {
-    els.scanBreakdownBar.innerHTML = `<div class="h-full w-full bg-zinc-100 dark:bg-zinc-800"></div>`;
-    return;
-  }
+  if (!els.gaugeSegments) return;
+  const totalSegments = 20;
+  const cx = 110;
+  const cy = 104;
+  const r = 82;
 
-  const recPct = (recCount / detectedCount) * 100;
-  const advPct = (advCount / detectedCount) * 100;
-  const expPct = (expCount / detectedCount) * 100;
-  els.scanBreakdownBar.innerHTML = `
-    ${recCount > 0 ? `<div class="h-full bg-[#F95B24]" style="width: ${recPct.toFixed(1)}%" title="Recommended: ${recCount}"></div>` : ""}
-    ${advCount > 0 ? `<div class="h-full bg-amber-400" style="width: ${advPct.toFixed(1)}%" title="Advanced: ${advCount}"></div>` : ""}
-    ${expCount > 0 ? `<div class="h-full bg-red-600" style="width: ${expPct.toFixed(1)}%" title="Expert: ${expCount}"></div>` : ""}
-  `;
+  const recSegs =
+    detectedCount > 0 ? Math.round((recCount / detectedCount) * totalSegments) : 0;
+  const advSegs =
+    detectedCount > 0 ? Math.round((advCount / detectedCount) * totalSegments) : 0;
+  const expSegs =
+    detectedCount > 0 ? Math.max(expCount > 0 ? 1 : 0, Math.round((expCount / detectedCount) * totalSegments)) : 0;
+
+  const isDark = document.documentElement.classList.contains("dark");
+  const emptyFill = isDark ? "#27272A" : "#E4E4E7";
+
+  let svg = "";
+  for (let i = 0; i < totalSegments; i++) {
+    const angleDeg = 180 + (i / (totalSegments - 1)) * 180;
+    const rad = (angleDeg * Math.PI) / 180;
+    const x = cx + r * Math.cos(rad);
+    const y = cy + r * Math.sin(rad);
+    const rot = angleDeg + 90;
+
+    let fill = emptyFill;
+    if (i < recSegs) fill = "#F95B24";
+    else if (i < recSegs + advSegs) fill = "#FBBF24";
+    else if (i < recSegs + advSegs + expSegs) fill = "#DC2626";
+
+    svg += `<rect x="-3.5" y="-9" width="7" height="18" rx="3.5" fill="${fill}" transform="translate(${x.toFixed(1)}, ${y.toFixed(1)}) rotate(${rot.toFixed(1)})" />`;
+  }
+  els.gaugeSegments.innerHTML = svg;
 }
 
 function syncSelectAllCheckbox() {
@@ -259,13 +277,15 @@ function syncSelectAllCheckbox() {
 
 function updateMetrics() {
   const m = session.getMetrics();
+  const totalStorage = formatSizeMb(m.totalStorageMb);
 
-  els.metricStorage.textContent = m.totalStorageMb;
-  els.metricRam.textContent = m.totalRamMb;
+  els.metricStorage.textContent = totalStorage.value;
+  if (els.metricStorageUnit) els.metricStorageUnit.textContent = totalStorage.unit;
+  els.metricRam.textContent = formatSizeText(m.totalRamMb);
   els.metricDetected.textContent = m.detectedCount;
   els.metricRestorable.textContent = m.restorableCount;
   els.metricRecCount.textContent = m.recCount;
-  els.metricStorageSub.textContent = `~${m.selectedStorageMb} MB selected`;
+  els.metricStorageSub.textContent = `~${formatSizeText(m.selectedStorageMb)} selected`;
 
   els.badgeInstalled.textContent = m.detectedCount;
   els.badgeRestorable.textContent = m.restorableCount;
@@ -281,7 +301,7 @@ function updateMetrics() {
     session.deviceStats?.ramFreeGb ? `${session.deviceStats.ramFreeGb} GB` : "--";
 
   renderCategoryBars(m.categoryTotals);
-  renderBreakdownBar(m.detectedCount, m.recCount, m.advCount, m.expCount);
+  renderGauge(m.detectedCount, m.recCount, m.advCount, m.expCount);
 
   const previewDisabled = m.selectedCount === 0 || !activeClient;
   els.selectedCount.textContent = m.selectedCount;
@@ -294,7 +314,7 @@ function updateMetrics() {
       m.selectedCount > 0 ? "Ready to restore to user 0" : "Select apps to restore";
     els.btnPreviewLabel.textContent = "Restore";
   } else {
-    els.selectedImpact.textContent = `~${m.selectedStorageMb} MB storage, ~${m.selectedRamMb} MB RAM`;
+    els.selectedImpact.textContent = `~${formatSizeText(m.selectedStorageMb)} storage, ~${formatSizeText(m.selectedRamMb)} RAM`;
     els.btnPreviewLabel.textContent = "Preview";
   }
   syncSelectAllCheckbox();
@@ -350,7 +370,7 @@ function renderPackageList() {
 
     const impact =
       item.estStorageMb > 0 || item.estRamMb > 0
-        ? `<div class="text-xs font-semibold text-zinc-800 dark:text-zinc-100 tabular-nums">~${item.estStorageMb} MB</div><div class="text-[11px] text-zinc-500 dark:text-zinc-400 tabular-nums">~${item.estRamMb} MB RAM</div>`
+        ? `<div class="text-xs font-semibold text-zinc-800 dark:text-zinc-100 tabular-nums">~${formatSizeText(item.estStorageMb)}</div><div class="text-[11px] text-zinc-500 dark:text-zinc-400 tabular-nums">~${formatSizeText(item.estRamMb)} RAM</div>`
         : `<div class="text-xs text-zinc-500 dark:text-zinc-400">${escapeHtml(item.category)}</div>`;
 
     const colMain = document.createElement("div");
@@ -471,27 +491,12 @@ function updateConnectionUI(connected) {
       session.deviceInfo.manufacturer,
       session.deviceInfo.model
     );
-    if (els.footerStatusDot && els.footerSessionStatus) {
-      els.footerStatusDot.className = "w-2 h-2 rounded-full bg-emerald-500";
-      els.footerSessionStatus.textContent = activeClient?.isDemo
-        ? `Demo: ${session.deviceInfo.model}`
-        : `USB: ${session.deviceInfo.model}`;
-    }
   } else {
     els.statusDot.className = "w-2 h-2 rounded-full bg-zinc-300 dark:bg-zinc-600 inline-block";
     els.deviceName.textContent = "No device connected";
     els.deviceMeta.textContent = "• Enable USB Debugging";
     els.oemInsightText.innerHTML =
       "Connect an Android phone via USB or click <strong>Try Demo</strong> for manufacturer-specific guidance.";
-    if (els.footerStatusDot && els.footerSessionStatus) {
-      if (!isWebUsbSupported()) {
-        els.footerStatusDot.className = "w-2 h-2 rounded-full bg-amber-500";
-        els.footerSessionStatus.textContent = "WebUSB Unavailable";
-      } else {
-        els.footerStatusDot.className = "w-2 h-2 rounded-full bg-zinc-400 dark:bg-zinc-500";
-        els.footerSessionStatus.textContent = "WebUSB Ready";
-      }
-    }
   }
   renderDeviceInfo();
 }
@@ -693,6 +698,7 @@ updateConnectionUI(false);
 els.btnThemeToggle?.addEventListener("click", () => {
   const isDark = !document.documentElement.classList.contains("dark");
   applyTheme(isDark);
+  updateMetrics();
   try {
     localStorage.setItem("debloat-theme", isDark ? "dark" : "light");
   } catch {

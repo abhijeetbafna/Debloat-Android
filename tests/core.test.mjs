@@ -9,7 +9,7 @@ import {
   parsePackageList,
   parsePmPathOutput,
 } from "../src/adb/client.js";
-import { MAX_PRESET_BYTES, assertValidPackageId } from "../src/domain/constants.js";
+import { MAX_PRESET_BYTES, assertValidPackageId, formatSizeMb, formatSizeText } from "../src/domain/constants.js";
 import {
   DebloatSession,
   getOemGuidance,
@@ -172,4 +172,9 @@ test("resolveActionPlan, getAvailableBrands, and getOemGuidance work consistentl
 
   assert.match(getOemGuidance("Samsung", "S24"), /Bixby/);
   assert.match(getOemGuidance("Nothing", "Phone 2"), /Connected to Nothing Phone 2/);
+
+  assert.deepEqual(formatSizeMb(1024), { value: "1024", unit: "MB" });
+  assert.deepEqual(formatSizeMb(1562), { value: "1.53", unit: "GB" });
+  assert.equal(formatSizeText(955), "955 MB");
+  assert.equal(formatSizeText(2048), "2.00 GB");
 });

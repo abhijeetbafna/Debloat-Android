@@ -138,10 +138,10 @@
 
         <div class="flex items-baseline gap-2.5 flex-wrap">
           <span class="font-display text-3xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100 tabular-nums">
-            ~<span id="metric-storage">0</span><span class="text-base font-semibold text-zinc-500 dark:text-zinc-400 ml-1">MB</span>
+            ~<span id="metric-storage">0</span><span id="metric-storage-unit" class="text-base font-semibold text-zinc-500 dark:text-zinc-400 ml-1">MB</span>
           </span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-xs font-semibold tabular-nums">
-            ~<span id="metric-ram">0</span> MB RAM
+            ~<span id="metric-ram">0 MB</span> RAM
           </span>
         </div>
 
@@ -151,42 +151,38 @@
         </div>
       </div>
 
-      <!-- Card 2: Scan Breakdown & Device Telemetry -->
+      <!-- Card 2: Bloatware Scan Semicircular Arc Gauge -->
       <div class="summary-card lg:col-span-4 bg-white dark:bg-zinc-900 rounded-2xl p-4 sm:p-5 border border-zinc-200/80 dark:border-zinc-800 flex flex-col justify-between gap-3">
         <div class="flex items-center justify-between gap-2">
           <span class="text-[11px] font-bold tracking-wider uppercase text-zinc-500 dark:text-zinc-400 whitespace-nowrap">Bloatware Scan</span>
           <span id="metric-total-pkgs" class="text-xs text-zinc-500 dark:text-zinc-400 font-medium tabular-nums whitespace-nowrap">0 scanned</span>
         </div>
 
-        <div>
-          <div class="flex items-baseline justify-between mb-2">
-            <div class="font-display text-3xl font-bold text-zinc-900 dark:text-zinc-100 tabular-nums">
-              <span id="metric-detected">0</span>
-              <span class="text-sm font-medium text-zinc-500 dark:text-zinc-400 ml-1">detected</span>
-            </div>
-            <div class="text-xs text-zinc-500 dark:text-zinc-400 tabular-nums">
-              <span id="metric-restorable">0</span> restorable
-            </div>
-          </div>
+        <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] font-medium text-zinc-600 dark:text-zinc-300">
+          <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#F95B24]"></span>Recommended (<span id="count-rec" class="tabular-nums">0</span>)</span>
+          <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-400"></span>Advanced (<span id="count-adv" class="tabular-nums">0</span>)</span>
+          <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-red-600"></span>Expert (<span id="count-exp" class="tabular-nums">0</span>)</span>
+        </div>
 
-          <!-- Stacked Proportional Breakdown Bar -->
-          <div id="scan-breakdown-bar" class="h-2.5 w-full rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden flex gap-0.5"></div>
-
-          <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-medium text-zinc-600 dark:text-zinc-300 mt-2">
-            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#F95B24]"></span>Recommended (<span id="count-rec" class="tabular-nums">0</span>)</span>
-            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-400"></span>Advanced (<span id="count-adv" class="tabular-nums">0</span>)</span>
-            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-red-600"></span>Expert (<span id="count-exp" class="tabular-nums">0</span>)</span>
+        <!-- 20-Segment Semicircular Gauge -->
+        <div class="relative flex flex-col items-center justify-center my-0.5">
+          <svg viewBox="0 0 220 116" class="w-48 h-24 overflow-visible" aria-hidden="true">
+            <g id="gauge-segments"></g>
+          </svg>
+          <div class="absolute bottom-0.5 text-center">
+            <div id="metric-detected" class="font-display text-3xl font-bold text-zinc-900 dark:text-zinc-100 leading-none tabular-nums">0</div>
+            <div class="text-[11px] text-zinc-500 dark:text-zinc-400 font-medium mt-1">Detected</div>
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-2.5 pt-1 border-t border-zinc-100 dark:border-zinc-800">
-          <div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="bg-[#F6F7F9] dark:bg-zinc-800/60 rounded-xl p-2.5">
             <div class="text-[11px] text-zinc-500 dark:text-zinc-400 font-medium">Storage Free</div>
-            <div id="stat-storage-free" class="font-display text-base font-bold text-zinc-900 dark:text-zinc-100 tabular-nums">--</div>
+            <div id="stat-storage-free" class="font-display text-base font-bold text-zinc-900 dark:text-zinc-100 tabular-nums mt-0.5">--</div>
           </div>
-          <div>
+          <div class="bg-[#F6F7F9] dark:bg-zinc-800/60 rounded-xl p-2.5">
             <div class="text-[11px] text-zinc-500 dark:text-zinc-400 font-medium">RAM Free</div>
-            <div id="stat-ram-free" class="font-display text-base font-bold text-zinc-900 dark:text-zinc-100 tabular-nums">--</div>
+            <div id="stat-ram-free" class="font-display text-base font-bold text-zinc-900 dark:text-zinc-100 tabular-nums mt-0.5">--</div>
           </div>
         </div>
       </div>
@@ -228,86 +224,104 @@
       </dl>
     </section>
 
-    <!-- Full-Width Package Explorer + Integrated Selection Action Bar -->
-    <section class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 flex flex-col overflow-hidden">
+    <!-- Bottom Bento Grid (2 Asymmetric Cards) -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
 
-      <!-- Explorer Toolbar -->
-      <div class="p-4 sm:px-5 sm:py-3.5 border-b border-zinc-100 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <h2 id="explorer-title" class="text-xs font-bold tracking-wider uppercase text-zinc-600 dark:text-zinc-300">Detected Bloatware</h2>
-          <span id="explorer-visible-count" class="text-xs text-zinc-500 dark:text-zinc-400 tabular-nums"></span>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <div class="relative">
-            <label for="search-input" class="sr-only">Search app or package</label>
-            <input
-              id="search-input"
-              type="search"
-              class="bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-full pl-3.5 pr-3 py-1.5 text-xs text-zinc-800 dark:text-zinc-100 placeholder:text-zinc-500 dark:placeholder:text-zinc-400 focus:outline-none focus:border-[#F95B24] w-48 sm:w-56"
-              placeholder="Search app or package..."
-            />
-          </div>
-          <select id="filter-brand" aria-label="Filter by publisher" class="bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-full px-3 py-1.5 text-xs text-zinc-700 dark:text-zinc-200 focus:outline-none focus:border-[#F95B24]">
-            <option value="all">All Publishers</option>
-          </select>
-          <select id="filter-safety" aria-label="Filter by safety tier" class="bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-full px-3 py-1.5 text-xs text-zinc-700 dark:text-zinc-200 focus:outline-none focus:border-[#F95B24]">
-            <option value="all">All Safety</option>
-            <option value="recommended">Recommended</option>
-            <option value="advanced">Advanced</option>
-            <option value="expert">Expert</option>
-          </select>
-        </div>
-      </div>
-
-      <!-- Selection Action Bar -->
-      <div class="px-4 sm:px-5 py-2.5 bg-zinc-50/80 dark:bg-zinc-800/40 border-b border-zinc-100 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3 text-xs">
-          <span class="font-semibold text-zinc-900 dark:text-zinc-100 tabular-nums">
-            <span id="selected-count">0</span> selected
+      <!-- Card 4 (Left): Selected Queue & Quick Action Card -->
+      <div class="lg:col-span-4 rounded-2xl overflow-hidden bg-gradient-to-br from-[#F95B24] via-[#EA580C] to-[#9A3412] p-5 flex flex-col justify-between gap-4">
+        <div class="flex items-center justify-between gap-2">
+          <span class="px-3 py-1 rounded-full bg-white/95 text-zinc-900 text-xs font-semibold shadow-sm">
+            Rollback: <span id="metric-restorable" class="tabular-nums">0</span> apps
           </span>
-          <span class="text-zinc-300 dark:text-zinc-600" aria-hidden="true">|</span>
-          <span id="selected-impact" class="text-zinc-600 dark:text-zinc-300 tabular-nums">0 MB storage, 0 MB RAM</span>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <button id="btn-clear-sel" class="px-3 py-1.5 rounded-full bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-700 text-xs font-medium text-zinc-700 dark:text-zinc-200 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed" type="button" disabled>
-            Clear
-          </button>
-          <button id="btn-download-apk" class="px-3.5 py-1.5 rounded-full bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-700 text-xs font-semibold text-zinc-800 dark:text-zinc-100 flex items-center gap-1.5 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed" type="button" disabled title="Pull and download .apk files for selected packages">
-            <i class="at-arrow-down-to-bracket" aria-hidden="true"></i>
-            <span>Download APK</span>
-          </button>
-          <button id="btn-preview" class="px-4 py-1.5 rounded-full bg-[#D9480F] hover:bg-[#C2410C] text-white text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed" type="button" disabled>
-            <span id="btn-preview-label">Preview</span>
-            <i class="at-arrow-up-right-circle"></i>
+          <button id="btn-clear-sel" class="px-3 py-1 rounded-full bg-white/20 hover:bg-white/30 text-white text-xs font-semibold backdrop-blur-sm transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed" type="button" disabled>
+            Clear Selection
           </button>
         </div>
-      </div>
 
-      <!-- Table Header -->
-      <div class="hidden sm:grid grid-cols-12 gap-3 px-5 py-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 border-b border-zinc-100 dark:border-zinc-800 bg-white dark:bg-zinc-900">
-        <div class="col-span-6 flex items-center gap-3">
-          <input id="checkbox-select-all" type="checkbox" aria-label="Select all visible packages" class="w-4 h-4 accent-[#F95B24] rounded cursor-pointer shrink-0 disabled:opacity-40" disabled />
-          <span>Application / Package</span>
-        </div>
-        <div class="col-span-2">Publisher</div>
-        <div class="col-span-2">Est. Impact</div>
-        <div class="col-span-2 text-right">Safety</div>
-      </div>
-
-      <!-- Scrollable Package Rows -->
-      <div id="package-list" class="flex flex-col divide-y divide-zinc-100 dark:divide-zinc-800/80 max-h-[420px] overflow-y-auto px-2 sm:px-3 py-1">
-        <div class="py-12 text-center text-zinc-500 dark:text-zinc-400">
-          <div class="w-11 h-11 rounded-xl bg-orange-50 dark:bg-orange-950/60 text-[#D9480F] dark:text-orange-400 grid place-items-center mx-auto mb-3 text-xl">
-            <i class="at-mobile-portrait"></i>
+        <div class="bg-white dark:bg-zinc-900 rounded-2xl p-5 shadow-lg border border-white/40 dark:border-zinc-800 flex flex-col gap-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">Selected Queue</div>
+              <div class="font-display text-3xl font-bold text-zinc-900 dark:text-zinc-100 mt-1 tabular-nums">
+                <span id="selected-count">0</span><span class="text-[#F95B24]"> apps</span>
+              </div>
+            </div>
+            <button id="btn-preview" class="px-4 py-2 rounded-full bg-[#D9480F] hover:bg-[#C2410C] text-white text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed" type="button" disabled>
+              <span id="btn-preview-label">Preview</span>
+              <i class="at-arrow-up-right-circle" aria-hidden="true"></i>
+            </button>
           </div>
-          <div class="font-display font-semibold text-zinc-800 dark:text-zinc-100 text-sm">No device connected</div>
-          <p class="text-xs text-zinc-600 dark:text-zinc-400 max-w-md mx-auto mt-1">
-            Connect your Android phone via USB and click <strong>Connect USB</strong>, or click <strong>Try Demo</strong> to inspect a sample device.
-          </p>
+
+          <div class="pt-3 border-t border-zinc-100 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div>
+              <div class="text-[11px] text-zinc-500 dark:text-zinc-400">Estimated Impact</div>
+              <div id="selected-impact" class="font-semibold text-zinc-900 dark:text-zinc-100 tabular-nums mt-0.5">0 MB storage, 0 MB RAM</div>
+            </div>
+            <button id="btn-download-apk" class="px-3 py-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-xs font-semibold text-zinc-800 dark:text-zinc-100 inline-flex items-center gap-1.5 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed" type="button" disabled title="Pull and download .apk files for selected packages">
+              <i class="at-arrow-down-to-bracket" aria-hidden="true"></i>
+              <span>Download APK</span>
+            </button>
+          </div>
         </div>
       </div>
+
+      <!-- Card 5 (Right): Package Explorer -->
+      <div class="lg:col-span-8 bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 flex flex-col overflow-hidden">
+
+        <!-- Explorer Toolbar -->
+        <div class="p-4 sm:px-5 sm:py-3.5 border-b border-zinc-100 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <h2 id="explorer-title" class="text-xs font-bold tracking-wider uppercase text-zinc-600 dark:text-zinc-300">Detected Bloatware</h2>
+            <span id="explorer-visible-count" class="text-xs text-zinc-500 dark:text-zinc-400 tabular-nums"></span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="relative">
+              <label for="search-input" class="sr-only">Search app or package</label>
+              <input
+                id="search-input"
+                type="search"
+                class="bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-full pl-3.5 pr-3 py-1.5 text-xs text-zinc-800 dark:text-zinc-100 placeholder:text-zinc-500 dark:placeholder:text-zinc-400 focus:outline-none focus:border-[#F95B24] w-44 sm:w-52"
+                placeholder="Search app or package..."
+              />
+            </div>
+            <select id="filter-brand" aria-label="Filter by publisher" class="bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-full px-3 py-1.5 text-xs text-zinc-700 dark:text-zinc-200 focus:outline-none focus:border-[#F95B24]">
+              <option value="all">All Publishers</option>
+            </select>
+            <select id="filter-safety" aria-label="Filter by safety tier" class="bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-full px-3 py-1.5 text-xs text-zinc-700 dark:text-zinc-200 focus:outline-none focus:border-[#F95B24]">
+              <option value="all">All Safety</option>
+              <option value="recommended">Recommended</option>
+              <option value="advanced">Advanced</option>
+              <option value="expert">Expert</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Table Header -->
+        <div class="hidden sm:grid grid-cols-12 gap-3 px-5 py-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 border-b border-zinc-100 dark:border-zinc-800 bg-white dark:bg-zinc-900">
+          <div class="col-span-6 flex items-center gap-3">
+            <input id="checkbox-select-all" type="checkbox" aria-label="Select all visible packages" class="w-4 h-4 accent-[#F95B24] rounded cursor-pointer shrink-0 disabled:opacity-40" disabled />
+            <span>Application / Package</span>
+          </div>
+          <div class="col-span-2">Publisher</div>
+          <div class="col-span-2">Est. Impact</div>
+          <div class="col-span-2 text-right">Safety</div>
+        </div>
+
+        <!-- Scrollable Package Rows -->
+        <div id="package-list" class="flex flex-col divide-y divide-zinc-100 dark:divide-zinc-800/80 max-h-[380px] overflow-y-auto px-2 sm:px-3 py-1">
+          <div class="py-12 text-center text-zinc-500 dark:text-zinc-400">
+            <div class="w-11 h-11 rounded-xl bg-orange-50 dark:bg-orange-950/60 text-[#D9480F] dark:text-orange-400 grid place-items-center mx-auto mb-3 text-xl">
+              <i class="at-mobile-portrait"></i>
+            </div>
+            <div class="font-display font-semibold text-zinc-800 dark:text-zinc-100 text-sm">No device connected</div>
+            <p class="text-xs text-zinc-600 dark:text-zinc-400 max-w-md mx-auto mt-1">
+              Connect your Android phone via USB and click <strong>Connect USB</strong>, or click <strong>Try Demo</strong> to inspect a sample device.
+            </p>
+          </div>
+        </div>
+      </div>
+
     </section>
 
     <!-- Collapsible Live ADB Execution Log -->
@@ -324,48 +338,23 @@
 
   </main>
 
-  <!-- Integrated Hardware Status & Governance Dock -->
-  <footer class="max-w-[1280px] mx-auto px-4 sm:px-6 pb-6">
-    <div class="bg-white/85 dark:bg-zinc-900/85 backdrop-blur rounded-2xl border border-zinc-200/80 dark:border-zinc-800 px-4 sm:px-5 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs">
-      <!-- Live Session Telemetry -->
-      <div class="flex flex-wrap items-center gap-2.5 text-zinc-600 dark:text-zinc-300">
-        <span class="inline-flex items-center gap-2 font-semibold text-zinc-800 dark:text-zinc-100">
-          <span id="footer-status-dot" class="w-2 h-2 rounded-full bg-zinc-400 dark:bg-zinc-500"></span>
-          <span id="footer-session-status">WebUSB Ready</span>
-        </span>
-        <span class="text-zinc-300 dark:text-zinc-700" aria-hidden="true">•</span>
-        <span class="px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-[11px] font-medium">User 0 Scope</span>
-        <span class="px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-[11px] font-medium">Offline Bundle</span>
+  <!-- Minimalist Typographic Footer -->
+  <footer class="max-w-[1280px] mx-auto px-4 sm:px-6 pb-8 pt-2">
+    <div class="pt-5 border-t border-zinc-200/80 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-zinc-500 dark:text-zinc-400">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="font-semibold text-zinc-700 dark:text-zinc-200">Debloat Android</span>
+        <span aria-hidden="true">·</span>
+        <span>Local WebUSB ADB — no server, no telemetry.</span>
       </div>
 
-      <!-- Quick Hardware Actions -->
-      <div class="flex flex-wrap items-center gap-1.5">
-        <button id="btn-footer-guide" class="px-3 py-1 rounded-full bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 font-medium transition cursor-pointer" type="button">
-          Setup Guide
-        </button>
-        <button id="btn-footer-clear-keys" class="px-3 py-1 rounded-full bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 font-medium transition cursor-pointer" type="button">
-          Clear ADB Keys
-        </button>
-        <a href="https://github.com/abhijeetbafna/Debloat-Android" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-full bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 font-medium transition inline-flex items-center gap-1">
-          <span>GitHub</span>
-          <i class="at-arrow-up-right-circle text-[11px]" aria-hidden="true"></i>
-        </a>
-      </div>
-
-      <!-- In-App Policy Triggers -->
-      <div class="flex flex-wrap items-center gap-3 text-zinc-600 dark:text-zinc-400">
-        <button id="btn-privacy" class="hover:text-zinc-900 dark:hover:text-white font-medium transition cursor-pointer" type="button">
-          Privacy
-        </button>
-        <span class="text-zinc-300 dark:text-zinc-700" aria-hidden="true">/</span>
-        <button id="btn-security-policy" class="hover:text-zinc-900 dark:hover:text-white font-medium transition cursor-pointer" type="button">
-          Security
-        </button>
-        <span class="text-zinc-300 dark:text-zinc-700" aria-hidden="true">/</span>
-        <button id="btn-licenses" class="hover:text-zinc-900 dark:hover:text-white font-medium transition cursor-pointer" type="button">
-          Licenses
-        </button>
-      </div>
+      <nav aria-label="Footer links" class="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+        <button id="btn-footer-guide" class="hover:text-zinc-900 dark:hover:text-zinc-100 transition cursor-pointer" type="button">Setup Guide</button>
+        <button id="btn-footer-clear-keys" class="hover:text-zinc-900 dark:hover:text-zinc-100 transition cursor-pointer" type="button">Clear ADB Keys</button>
+        <button id="btn-privacy" class="hover:text-zinc-900 dark:hover:text-zinc-100 transition cursor-pointer" type="button">Privacy</button>
+        <button id="btn-security-policy" class="hover:text-zinc-900 dark:hover:text-zinc-100 transition cursor-pointer" type="button">Security</button>
+        <button id="btn-licenses" class="hover:text-zinc-900 dark:hover:text-zinc-100 transition cursor-pointer" type="button">Licenses</button>
+        <a href="https://github.com/abhijeetbafna/Debloat-Android" target="_blank" rel="noopener noreferrer" class="hover:text-zinc-900 dark:hover:text-zinc-100 transition">GitHub</a>
+      </nav>
     </div>
   </footer>
 

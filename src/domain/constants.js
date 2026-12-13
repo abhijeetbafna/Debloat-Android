@@ -17,3 +17,19 @@ export const ADB_COMMANDS = {
   disable: (pkgId) => `pm disable-user --user 0 ${assertValidPackageId(pkgId)}`,
   restore: (pkgId) => `cmd package install-existing ${assertValidPackageId(pkgId)}`,
 };
+
+/**
+ * Formats a size in MB, converting to GB when > 1024 MB.
+ */
+export function formatSizeMb(mb) {
+  const num = Number(mb) || 0;
+  if (num > 1024) {
+    return { value: (num / 1024).toFixed(2), unit: "GB" };
+  }
+  return { value: String(num), unit: "MB" };
+}
+
+export function formatSizeText(mb) {
+  const { value, unit } = formatSizeMb(mb);
+  return `${value} ${unit}`;
+}
