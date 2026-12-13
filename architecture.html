@@ -31,7 +31,7 @@
       </a>
 
       <nav aria-label="Architecture sections" class="bg-zinc-100/80 dark:bg-zinc-900 rounded-full p-1 border border-zinc-200/70 dark:border-zinc-800 flex flex-wrap items-center gap-1">
-        <a href="#product" class="nav-pill">Product Thinking</a>
+        <a href="#product" class="nav-pill">Case Study</a>
         <a href="#simulator" class="nav-pill">Live Flow</a>
         <a href="#layers" class="nav-pill">System Layers</a>
         <a href="#design" class="nav-pill">Design Decisions</a>
@@ -58,67 +58,112 @@
 
   <main class="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-6 py-8 flex flex-col gap-10">
 
-    <!-- Hero Case Study Header -->
-    <section class="bg-white/90 dark:bg-zinc-900/90 backdrop-blur rounded-3xl border border-zinc-200/80 dark:border-zinc-800 p-6 sm:p-10 flex flex-col gap-5">
+    <!-- Android PM Case Study Hero -->
+    <section class="bg-white/90 dark:bg-zinc-900/90 backdrop-blur rounded-3xl border border-zinc-200/80 dark:border-zinc-800 p-6 sm:p-10 flex flex-col gap-6">
       <div class="flex flex-wrap items-center gap-2 text-xs">
-        <span class="px-3 py-1 rounded-full bg-orange-50 dark:bg-orange-950/60 text-[#D9480F] dark:text-orange-300 font-semibold">PM Case Study &amp; System Architecture</span>
-        <span class="px-3 py-1 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 font-medium">WebUSB · Pure ES Modules · Zero Backend</span>
+        <span class="px-3 py-1 rounded-full bg-orange-50 dark:bg-orange-950/60 text-[#D9480F] dark:text-orange-300 font-semibold">Android Platform Case Study</span>
+        <span class="px-3 py-1 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 font-medium">Locked Bootloader · Play Integrity Safe · WebUSB</span>
       </div>
-      <h1 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100 max-w-3xl leading-tight">
-        Removing Android bloatware directly from the browser without desktop ADB or root.
-      </h1>
-      <p class="text-sm sm:text-base text-zinc-600 dark:text-zinc-300 max-w-3xl leading-relaxed">
-        Most Android debloat tools require downloading SDK platform-tools, configuring PATH variables, and typing cryptic shell commands. Debloat Android shifts the entire ADB protocol into the browser over WebUSB, pairing non-destructive User 0 package management with transparent command previews and cross-device rollback.
-      </p>
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
-        <div class="bg-zinc-50 dark:bg-zinc-800/60 rounded-2xl p-3.5 border border-zinc-200/60 dark:border-zinc-700/70">
-          <div class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Install Footprint</div>
-          <div class="font-display text-xl font-bold text-zinc-900 dark:text-zinc-100 mt-1">0 Host Tools</div>
+
+      <div class="flex flex-col gap-3 max-w-3xl">
+        <h1 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100 leading-tight">
+          Why debloating Android shouldn't require rooting your phone or installing SDK tools.
+        </h1>
+        <p class="text-sm sm:text-base text-zinc-600 dark:text-zinc-300 leading-relaxed">
+          Preinstalled OEM and carrier apps live on read-only <code>/system</code> and <code>/product</code> partitions protected by <strong>dm-verity</strong>. Users want them gone, but unlocking the bootloader breaks banking apps (Play Integrity) and OTA updates, while desktop ADB terminals scare off everyday users.
+        </p>
+      </div>
+
+      <!-- Core Android Platform Insight -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
+        <div class="bg-zinc-50 dark:bg-zinc-800/60 rounded-2xl p-4 border border-zinc-200/70 dark:border-zinc-700/70 flex flex-col gap-1.5">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">1. The Onboarding Drop-off</div>
+          <div class="font-display text-lg font-bold text-zinc-900 dark:text-zinc-100">15 min CLI → 2 clicks</div>
+          <p class="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
+            Eliminates downloading <code>platform-tools</code>, editing OS PATHs, and typing raw shell commands by running ADB directly over browser WebUSB.
+          </p>
         </div>
-        <div class="bg-zinc-50 dark:bg-zinc-800/60 rounded-2xl p-3.5 border border-zinc-200/60 dark:border-zinc-700/70">
-          <div class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Safety Model</div>
-          <div class="font-display text-xl font-bold text-zinc-900 dark:text-zinc-100 mt-1">User 0 Scope</div>
+
+        <div class="bg-zinc-50 dark:bg-zinc-800/60 rounded-2xl p-4 border border-zinc-200/70 dark:border-zinc-700/70 flex flex-col gap-1.5">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">2. The Platform Lever</div>
+          <div class="font-display text-lg font-bold text-zinc-900 dark:text-zinc-100">User 0 Isolation</div>
+          <p class="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
+            Uses Android's multi-user <code>PackageManager</code> (<code>--user 0</code>) so bootloader, dm-verity, Play Integrity, and OTAs stay 100% intact.
+          </p>
         </div>
-        <div class="bg-zinc-50 dark:bg-zinc-800/60 rounded-2xl p-3.5 border border-zinc-200/60 dark:border-zinc-700/70">
-          <div class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Runtime Requests</div>
-          <div class="font-display text-xl font-bold text-zinc-900 dark:text-zinc-100 mt-1">100% Local</div>
-        </div>
-        <div class="bg-zinc-50 dark:bg-zinc-800/60 rounded-2xl p-3.5 border border-zinc-200/60 dark:border-zinc-700/70">
-          <div class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Rollback State</div>
-          <div class="font-display text-xl font-bold text-zinc-900 dark:text-zinc-100 mt-1">Device-Backed</div>
+
+        <div class="bg-zinc-50 dark:bg-zinc-800/60 rounded-2xl p-4 border border-zinc-200/70 dark:border-zinc-700/70 flex flex-col gap-1.5">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">3. The Safety Net</div>
+          <div class="font-display text-lg font-bold text-zinc-900 dark:text-zinc-100">Stateless Rollback</div>
+          <p class="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
+            Diffs <code>pm list packages</code> vs <code>-u</code> directly from the phone, so removed apps can be restored on any browser or laptop.
+          </p>
         </div>
       </div>
     </section>
 
-    <!-- Section 1: Product Thinking & Strategy -->
+    <!-- Section 1: Android PM Decision Framework -->
     <section id="product" class="flex flex-col gap-4">
       <div>
-        <div class="text-xs font-bold uppercase tracking-wider text-[#D9480F] dark:text-orange-400">01 · Product Thinking</div>
-        <h2 class="font-display text-2xl font-bold text-zinc-900 dark:text-zinc-100 mt-1">Problem Framing, Personas &amp; Key Tradeoffs</h2>
+        <div class="text-xs font-bold uppercase tracking-wider text-[#D9480F] dark:text-orange-400">01 · Product Decisions</div>
+        <h2 class="font-display text-2xl font-bold text-zinc-900 dark:text-zinc-100 mt-1">How We Designed Around Android's Constraints</h2>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div class="bg-white/90 dark:bg-zinc-900/90 backdrop-blur rounded-2xl p-5 border border-zinc-200/80 dark:border-zinc-800 flex flex-col gap-2.5">
-          <h3 class="font-display font-bold text-base text-zinc-900 dark:text-zinc-100">Core User Problem</h3>
-          <p class="text-xs sm:text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">
-            OEMs and carriers preload dozens of background services, adware stubs, and duplicate apps that cannot be uninstalled from Android Settings. Existing CLI tools create high setup friction and risk removing critical dependencies without context.
-          </p>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Before vs After Journey -->
+        <div class="bg-white/90 dark:bg-zinc-900/90 backdrop-blur rounded-2xl p-5 border border-zinc-200/80 dark:border-zinc-800 flex flex-col gap-4">
+          <h3 class="font-display font-bold text-base text-zinc-900 dark:text-zinc-100">Traditional ADB vs. Debloat Android</h3>
+          <div class="flex flex-col gap-3 text-xs">
+            <div class="rounded-xl p-3.5 bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200/70 dark:border-zinc-700/70">
+              <div class="font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider text-[10px] mb-1">Before (Desktop CLI)</div>
+              <p class="text-zinc-700 dark:text-zinc-300 leading-relaxed">
+                Download Android SDK → extract zip → add to PATH → guess package names like <code>com.sec.android.app.sbrowser</code> → run blind terminal commands with no rollback list.
+              </p>
+            </div>
+            <div class="rounded-xl p-3.5 bg-orange-50/70 dark:bg-orange-950/30 border border-orange-200/80 dark:border-orange-800/60">
+              <div class="font-semibold text-[#D9480F] dark:text-orange-300 uppercase tracking-wider text-[10px] mb-1">After (Debloat Android)</div>
+              <p class="text-zinc-800 dark:text-zinc-200 leading-relaxed">
+                Plug in USB → approve RSA prompt → see human-readable names, safety tiers, and descriptions → preview exact <code>pm</code> commands → one-click Rollback anytime.
+              </p>
+            </div>
+          </div>
         </div>
 
-        <div class="bg-white/90 dark:bg-zinc-900/90 backdrop-blur rounded-2xl p-5 border border-zinc-200/80 dark:border-zinc-800 flex flex-col gap-2.5">
-          <h3 class="font-display font-bold text-base text-zinc-900 dark:text-zinc-100">Product Strategy</h3>
-          <p class="text-xs sm:text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">
-            Deliver a browser-native GUI that classifies packages into clear risk tiers (<strong>Recommended</strong>, <strong>Advanced</strong>, <strong>Expert</strong>), previews exact <code>adb shell</code> commands before execution, and supports Demo Mode for risk-free evaluation.
-          </p>
-        </div>
-
-        <div class="bg-white/90 dark:bg-zinc-900/90 backdrop-blur rounded-2xl p-5 border border-zinc-200/80 dark:border-zinc-800 flex flex-col gap-2.5">
-          <h3 class="font-display font-bold text-base text-zinc-900 dark:text-zinc-100">Deliberate Tradeoffs</h3>
-          <ul class="text-xs sm:text-sm text-zinc-600 dark:text-zinc-300 flex flex-col gap-1.5 leading-relaxed">
-            <li>• <strong>WebUSB vs. Desktop Binary:</strong> Zero install friction, trading off Firefox/Safari support.</li>
-            <li>• <strong>User 0 vs. Root:</strong> Guaranteed OTA-safe rollback, trading off `/system` partition reclamation.</li>
-            <li>• <strong>Stateless Rollback:</strong> Diffs `pm list packages` vs `-u` on-device so Rollback works on any laptop.</li>
-          </ul>
+        <!-- Risk & Integrity Matrix -->
+        <div class="bg-white/90 dark:bg-zinc-900/90 backdrop-blur rounded-2xl p-5 border border-zinc-200/80 dark:border-zinc-800 flex flex-col gap-4">
+          <h3 class="font-display font-bold text-base text-zinc-900 dark:text-zinc-100">Android Integrity &amp; Scope Matrix</h3>
+          <div class="border border-zinc-200/80 dark:border-zinc-700/80 rounded-xl overflow-hidden text-xs">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-zinc-50 dark:bg-zinc-800/60 text-zinc-600 dark:text-zinc-300 border-b border-zinc-200/80 dark:border-zinc-700/80">
+                <tr>
+                  <th class="px-3 py-2 font-semibold">Approach</th>
+                  <th class="px-3 py-2 font-semibold">Play Integrity</th>
+                  <th class="px-3 py-2 font-semibold">OTAs</th>
+                  <th class="px-3 py-2 font-semibold">Reversible</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-zinc-100 dark:divide-zinc-800 text-zinc-700 dark:text-zinc-300">
+                <tr>
+                  <td class="px-3 py-2 font-medium">Root + <code>/system</code> delete</td>
+                  <td class="px-3 py-2 text-red-700 dark:text-red-400">Breaks</td>
+                  <td class="px-3 py-2 text-red-700 dark:text-red-400">Breaks</td>
+                  <td class="px-3 py-2 text-red-700 dark:text-red-400">Reflash</td>
+                </tr>
+                <tr class="bg-orange-50/40 dark:bg-orange-950/20">
+                  <td class="px-3 py-2 font-semibold text-zinc-900 dark:text-zinc-100"><code>pm uninstall --user 0</code></td>
+                  <td class="px-3 py-2 text-emerald-700 dark:text-emerald-400 font-semibold">Intact</td>
+                  <td class="px-3 py-2 text-emerald-700 dark:text-emerald-400 font-semibold">Intact</td>
+                  <td class="px-3 py-2 text-emerald-700 dark:text-emerald-400 font-semibold">Instant</td>
+                </tr>
+                <tr>
+                  <td class="px-3 py-2 font-medium"><code>pm disable-user</code></td>
+                  <td class="px-3 py-2 text-emerald-700 dark:text-emerald-400 font-semibold">Intact</td>
+                  <td class="px-3 py-2 text-emerald-700 dark:text-emerald-400 font-semibold">Intact</td>
+                  <td class="px-3 py-2 text-emerald-700 dark:text-emerald-400 font-semibold">Instant</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </section>
