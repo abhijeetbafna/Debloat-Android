@@ -688,6 +688,7 @@ function initAmbientBackground() {
   let width = 0;
   let height = 0;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const pointer = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5 };
 
   const resize = () => {
     width = window.innerWidth;
@@ -698,78 +699,122 @@ function initAmbientBackground() {
   };
   resize();
   window.addEventListener("resize", resize);
+  window.addEventListener(
+    "pointermove",
+    (e) => {
+      if (width > 0 && height > 0) {
+        pointer.tx = e.clientX / width;
+        pointer.ty = e.clientY / height;
+      }
+    },
+    { passive: true }
+  );
 
-  const particles = Array.from({ length: 18 }, (_, i) => ({
-    x: ((i * 97) % 100) / 100,
-    y: ((i * 53) % 100) / 100,
-    vx: ((i % 2 === 0 ? 1 : -1) * (0.00012 + (i % 5) * 0.00003)),
-    vy: ((i % 3 === 0 ? 1 : -1) * (0.0001 + (i % 4) * 0.00003)),
-    r: 1.4 + (i % 3) * 0.7,
-  }));
+  const ribbons = [
+    {
+      yBase: 0.24,
+      amp: 46,
+      freq: 0.0022,
+      speed: 0.55,
+      phase: 0.0,
+      lightStroke: "rgba(249, 91, 36, 0.22)",
+      darkStroke: "rgba(249, 91, 36, 0.26)",
+      lightFill: "rgba(249, 91, 36, 0.055)",
+      darkFill: "rgba(249, 91, 36, 0.07)",
+    },
+    {
+      yBase: 0.36,
+      amp: 54,
+      freq: 0.0018,
+      speed: -0.42,
+      phase: 1.7,
+      lightStroke: "rgba(251, 146, 60, 0.18)",
+      darkStroke: "rgba(251, 146, 60, 0.20)",
+      lightFill: "rgba(251, 146, 60, 0.04)",
+      darkFill: "rgba(251, 146, 60, 0.05)",
+    },
+    {
+      yBase: 0.56,
+      amp: 48,
+      freq: 0.0020,
+      speed: 0.38,
+      phase: 3.1,
+      lightStroke: "rgba(56, 189, 248, 0.20)",
+      darkStroke: "rgba(56, 189, 248, 0.22)",
+      lightFill: "rgba(56, 189, 248, 0.045)",
+      darkFill: "rgba(56, 189, 248, 0.055)",
+    },
+    {
+      yBase: 0.72,
+      amp: 42,
+      freq: 0.0024,
+      speed: -0.32,
+      phase: 4.5,
+      lightStroke: "rgba(161, 161, 170, 0.22)",
+      darkStroke: "rgba(161, 161, 170, 0.16)",
+      lightFill: "rgba(148, 163, 184, 0.045)",
+      darkFill: "rgba(161, 161, 170, 0.04)",
+    },
+  ];
 
   let t = 0;
   const frame = () => {
-    t += 0.004;
+    t += 0.012;
+    pointer.x += (pointer.tx - pointer.x) * 0.04;
+    pointer.y += (pointer.ty - pointer.y) * 0.04;
+
     const isDark = document.documentElement.classList.contains("dark");
     ctx.clearRect(0, 0, width, height);
 
-    const blobs = [
-      {
-        x: width * (0.16 + 0.08 * Math.sin(t * 0.8)),
-        y: height * (0.20 + 0.07 * Math.cos(t * 0.7)),
-        r: Math.max(width, height) * 0.42,
-        color: isDark ? "rgba(249, 91, 36, 0.16)" : "rgba(249, 91, 36, 0.14)",
-      },
-      {
-        x: width * (0.84 + 0.06 * Math.cos(t * 0.6)),
-        y: height * (0.26 + 0.08 * Math.sin(t * 0.9)),
-        r: Math.max(width, height) * 0.38,
-        color: isDark ? "rgba(56, 189, 248, 0.12)" : "rgba(56, 189, 248, 0.12)",
-      },
-      {
-        x: width * (0.5 + 0.08 * Math.sin(t * 0.5)),
-        y: height * (0.80 + 0.06 * Math.cos(t * 0.6)),
-        r: Math.max(width, height) * 0.40,
-        color: isDark ? "rgba(251, 146, 60, 0.10)" : "rgba(251, 191, 36, 0.11)",
-      },
-    ];
+    // Subtle breathing radial wash in top-left & bottom-right
+    const glow1 = ctx.createRadialGradient(
+      width * (0.15 + (pointer.x - 0.5) * 0.06),
+      height * (0.18 + (pointer.y - 0.5) * 0.06),
+      0,
+      width * 0.18,
+      height * 0.2,
+      Math.max(width, height) * 0.48
+    );
+    glow1.addColorStop(0, isDark ? "rgba(249, 91, 36, 0.10)" : "rgba(249, 91, 36, 0.08)");
+    glow1.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = glow1;
+    ctx.fillRect(0, 0, width, height);
 
-    for (const b of blobs) {
-      const grad = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
-      grad.addColorStop(0, b.color);
-      grad.addColorStop(1, "rgba(0, 0, 0, 0)");
-      ctx.fillStyle = grad;
+    // Flowing silk wave ribbons
+    const step = Math.max(24, Math.floor(width / 48));
+    for (const r of ribbons) {
+      const baseY = height * r.yBase + (pointer.y - 0.5) * 26;
       ctx.beginPath();
-      ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
-      ctx.fill();
-    }
+      let firstX = 0;
+      let firstY = baseY;
 
-    const dotColor = isDark ? "rgba(255, 255, 255, 0.22)" : "rgba(24, 24, 27, 0.14)";
-    const lineColor = isDark ? "rgba(255, 255, 255, 0.08)" : "rgba(24, 24, 27, 0.06)";
-
-    for (const p of particles) {
-      p.x = (p.x + p.vx + 1) % 1;
-      p.y = (p.y + p.vy + 1) % 1;
-      ctx.fillStyle = dotColor;
-      ctx.beginPath();
-      ctx.arc(p.x * width, p.y * height, p.r, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    ctx.strokeStyle = lineColor;
-    ctx.lineWidth = 1;
-    const maxDist = 150;
-    for (let i = 0; i < particles.length; i++) {
-      for (let j = i + 1; j < particles.length; j++) {
-        const dx = (particles[i].x - particles[j].x) * width;
-        const dy = (particles[i].y - particles[j].y) * height;
-        if (dx * dx + dy * dy < maxDist * maxDist) {
-          ctx.beginPath();
-          ctx.moveTo(particles[i].x * width, particles[i].y * height);
-          ctx.lineTo(particles[j].x * width, particles[j].y * height);
-          ctx.stroke();
+      for (let x = 0; x <= width + step; x += step) {
+        const wave1 = Math.sin(x * r.freq + t * r.speed + r.phase) * r.amp;
+        const wave2 = Math.cos(x * r.freq * 0.55 - t * r.speed * 0.7 + r.phase) * (r.amp * 0.45);
+        const y = baseY + wave1 + wave2;
+        if (x === 0) {
+          firstX = x;
+          firstY = y;
+          ctx.moveTo(x, y);
+        } else {
+          ctx.lineTo(x, y);
         }
       }
+
+      ctx.strokeStyle = isDark ? r.darkStroke : r.lightStroke;
+      ctx.lineWidth = 1.25;
+      ctx.stroke();
+
+      // Soft translucent ribbon fill fading down
+      ctx.lineTo(width + step, height);
+      ctx.lineTo(firstX, height);
+      ctx.closePath();
+
+      const grad = ctx.createLinearGradient(0, firstY - r.amp, 0, Math.min(height, firstY + 260));
+      grad.addColorStop(0, isDark ? r.darkFill : r.lightFill);
+      grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = grad;
+      ctx.fill();
     }
 
     requestAnimationFrame(frame);
