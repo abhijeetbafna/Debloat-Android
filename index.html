@@ -15,7 +15,10 @@
   <link rel="stylesheet" href="vendor/tailwind.css" />
   <link rel="stylesheet" href="src/styles/main.css" />
 </head>
-<body class="min-h-screen bg-[#F5F6F8] dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 antialiased transition-colors">
+<body class="min-h-screen bg-[#F5F6F8] dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 antialiased transition-colors relative overflow-x-hidden">
+
+  <!-- Ambient Background Motion Canvas -->
+  <canvas id="bg-motion-canvas" class="fixed inset-0 w-full h-full pointer-events-none -z-10" aria-hidden="true"></canvas>
 
   <!-- Top Bar -->
   <header class="sticky top-0 z-30 bg-white/90 dark:bg-zinc-950/90 backdrop-blur border-b border-zinc-200/80 dark:border-zinc-800">
@@ -228,7 +231,7 @@
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
 
       <!-- Card 4 (Left): Selected Queue & Quick Action Card -->
-      <div class="lg:col-span-4 rounded-2xl overflow-hidden bg-gradient-to-br from-[#F95B24] via-[#EA580C] to-[#9A3412] p-5 flex flex-col justify-between gap-4">
+      <div class="lg:col-span-4 rounded-2xl overflow-hidden bg-gradient-to-br from-[#F95B24] via-[#EA580C] to-[#9A3412] p-5 flex flex-col justify-between gap-3.5">
         <div class="flex items-center justify-between gap-2">
           <span class="px-3 py-1 rounded-full bg-white/95 text-zinc-900 text-xs font-semibold shadow-sm">
             Rollback: <span id="metric-restorable" class="tabular-nums">0</span> apps
@@ -236,6 +239,34 @@
           <button id="btn-clear-sel" class="px-3 py-1 rounded-full bg-white/20 hover:bg-white/30 text-white text-xs font-semibold backdrop-blur-sm transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed" type="button" disabled>
             Clear Selection
           </button>
+        </div>
+
+        <!-- Queue Safety & Coverage Breakdown -->
+        <div class="rounded-xl bg-black/15 border border-white/20 backdrop-blur-sm p-3.5 text-white flex flex-col gap-2.5 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-white/80">Queue Breakdown</span>
+            <span id="queue-coverage-pct" class="font-semibold tabular-nums">0% of detected</span>
+          </div>
+          <div class="h-1.5 w-full rounded-full bg-white/20 overflow-hidden">
+            <div id="queue-coverage-bar" class="h-full bg-white rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <div class="grid grid-cols-3 gap-2 pt-0.5 text-[11px]">
+            <div class="bg-white/10 rounded-lg px-2 py-1.5">
+              <div class="text-white/75">Recommended</div>
+              <div id="queue-rec-count" class="font-bold text-sm tabular-nums">0</div>
+            </div>
+            <div class="bg-white/10 rounded-lg px-2 py-1.5">
+              <div class="text-white/75">Advanced</div>
+              <div id="queue-adv-count" class="font-bold text-sm tabular-nums">0</div>
+            </div>
+            <div class="bg-white/10 rounded-lg px-2 py-1.5">
+              <div class="text-white/75">Expert</div>
+              <div id="queue-exp-count" class="font-bold text-sm tabular-nums">0</div>
+            </div>
+          </div>
+          <div id="queue-scope-note" class="text-[11px] text-white/85 truncate">
+            Scope: User 0 (non-root, reversible)
+          </div>
         </div>
 
         <div class="bg-white dark:bg-zinc-900 rounded-2xl p-5 shadow-lg border border-white/40 dark:border-zinc-800 flex flex-col gap-4">
@@ -338,23 +369,66 @@
 
   </main>
 
-  <!-- Minimalist Typographic Footer -->
-  <footer class="max-w-[1280px] mx-auto px-4 sm:px-6 pb-8 pt-2">
-    <div class="pt-5 border-t border-zinc-200/80 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-zinc-500 dark:text-zinc-400">
-      <div class="flex flex-wrap items-center gap-2">
-        <span class="font-semibold text-zinc-700 dark:text-zinc-200">Debloat Android</span>
-        <span aria-hidden="true">·</span>
-        <span>Local WebUSB ADB — no server, no telemetry.</span>
+  <!-- Editorial Wordmark Footer (coolmac.app inspired) -->
+  <footer class="max-w-[1280px] mx-auto px-4 sm:px-6 pb-8 pt-4">
+    <div class="bg-[#0B0B0D] text-zinc-300 rounded-[26px] border border-zinc-800/80 shadow-[0_24px_60px_rgba(0,0,0,0.18)] px-6 sm:px-10 pt-7 pb-6 overflow-hidden">
+      <!-- Oversized Fading Wordmark -->
+      <div class="select-none overflow-hidden mb-8">
+        <div class="font-display font-extrabold tracking-[-0.04em] leading-[0.88] text-[clamp(2.4rem,9.2vw,7.4rem)] bg-gradient-to-b from-white via-zinc-300 to-zinc-950 bg-clip-text text-transparent whitespace-nowrap">
+          Debloat Android
+        </div>
       </div>
 
-      <nav aria-label="Footer links" class="flex flex-wrap items-center gap-x-4 gap-y-1.5">
-        <button id="btn-footer-guide" class="hover:text-zinc-900 dark:hover:text-zinc-100 transition cursor-pointer" type="button">Setup Guide</button>
-        <button id="btn-footer-clear-keys" class="hover:text-zinc-900 dark:hover:text-zinc-100 transition cursor-pointer" type="button">Clear ADB Keys</button>
-        <button id="btn-privacy" class="hover:text-zinc-900 dark:hover:text-zinc-100 transition cursor-pointer" type="button">Privacy</button>
-        <button id="btn-security-policy" class="hover:text-zinc-900 dark:hover:text-zinc-100 transition cursor-pointer" type="button">Security</button>
-        <button id="btn-licenses" class="hover:text-zinc-900 dark:hover:text-zinc-100 transition cursor-pointer" type="button">Licenses</button>
-        <a href="https://github.com/abhijeetbafna/Debloat-Android" target="_blank" rel="noopener noreferrer" class="hover:text-zinc-900 dark:hover:text-zinc-100 transition">GitHub</a>
-      </nav>
+      <!-- Mid Row: Brand Summary + 3 Link Columns -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-8 pb-8 border-b border-zinc-800/90 text-xs">
+        <div class="md:col-span-5 flex flex-col justify-between gap-4">
+          <p class="text-zinc-400 leading-relaxed max-w-xs text-[13px]">
+            A browser-based Android debloater running over WebUSB — no server, no telemetry.
+          </p>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button id="btn-footer-guide" class="px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700/80 text-zinc-200 font-medium inline-flex items-center gap-1.5 transition cursor-pointer" type="button">
+              <span>USB Setup Guide</span>
+              <i class="at-arrow-up-right-circle text-xs" aria-hidden="true"></i>
+            </button>
+            <a href="https://github.com/abhijeetbafna/Debloat-Android" target="_blank" rel="noopener noreferrer" aria-label="GitHub Repository" class="w-9 h-9 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700/80 text-zinc-300 hover:text-white grid place-items-center transition">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"></path>
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <nav aria-label="Footer navigation" class="md:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-6">
+          <div class="flex flex-col gap-2">
+            <div class="text-zinc-500 font-medium mb-0.5">Explore</div>
+            <button data-footer-tab="installed" class="text-left text-zinc-300 hover:text-white transition cursor-pointer" type="button">Dashboard</button>
+            <button data-footer-tab="restorable" class="text-left text-zinc-300 hover:text-white transition cursor-pointer" type="button">Rollback</button>
+            <button data-footer-tab="all" class="text-left text-zinc-300 hover:text-white transition cursor-pointer" type="button">All Apps</button>
+            <button id="btn-footer-device" class="text-left text-zinc-300 hover:text-white transition cursor-pointer" type="button">Device Info</button>
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <div class="text-zinc-500 font-medium mb-0.5">Tools</div>
+            <button id="btn-footer-demo" class="text-left text-zinc-300 hover:text-white transition cursor-pointer" type="button">Try Demo</button>
+            <button id="btn-footer-clear-keys" class="text-left text-zinc-300 hover:text-white transition cursor-pointer" type="button">Clear ADB Keys</button>
+            <button id="btn-footer-console" class="text-left text-zinc-300 hover:text-white transition cursor-pointer" type="button">ADB Console</button>
+            <a href="https://github.com/abhijeetbafna/Debloat-Android" target="_blank" rel="noopener noreferrer" class="text-zinc-300 hover:text-white transition">GitHub</a>
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <div class="text-zinc-500 font-medium mb-0.5">Legal</div>
+            <button id="btn-privacy" class="text-left text-zinc-300 hover:text-white transition cursor-pointer" type="button">Privacy</button>
+            <button id="btn-security-policy" class="text-left text-zinc-300 hover:text-white transition cursor-pointer" type="button">Security</button>
+            <button id="btn-licenses" class="text-left text-zinc-300 hover:text-white transition cursor-pointer" type="button">Licenses</button>
+          </div>
+        </nav>
+      </div>
+
+      <!-- Bottom Meta Row -->
+      <div class="pt-5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-500">
+        <span>© 2026 Debloat Android.</span>
+        <span>100% local in-browser WebUSB ADB.</span>
+      </div>
     </div>
   </footer>
 

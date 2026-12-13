@@ -82,6 +82,13 @@ const els = {
 
   selectedCount: document.getElementById("selected-count"),
   selectedImpact: document.getElementById("selected-impact"),
+  queueCoveragePct: document.getElementById("queue-coverage-pct"),
+  queueCoverageBar: document.getElementById("queue-coverage-bar"),
+  queueRecCount: document.getElementById("queue-rec-count"),
+  queueAdvCount: document.getElementById("queue-adv-count"),
+  queueExpCount: document.getElementById("queue-exp-count"),
+  queueScopeNote: document.getElementById("queue-scope-note"),
+  bgCanvas: document.getElementById("bg-motion-canvas"),
 
   confirmModal: document.getElementById("confirm-modal"),
   modalTitle: document.getElementById("modal-title"),
@@ -102,6 +109,9 @@ const els = {
   btnLicenses: document.getElementById("btn-licenses"),
   btnFooterGuide: document.getElementById("btn-footer-guide"),
   btnFooterClearKeys: document.getElementById("btn-footer-clear-keys"),
+  btnFooterDevice: document.getElementById("btn-footer-device"),
+  btnFooterDemo: document.getElementById("btn-footer-demo"),
+  btnFooterConsole: document.getElementById("btn-footer-console"),
   btnClosePrivacy: document.getElementById("btn-close-privacy"),
   btnOkPrivacy: document.getElementById("btn-ok-privacy"),
   btnClearLocalData: document.getElementById("btn-clear-local-data"),
@@ -316,6 +326,33 @@ function updateMetrics() {
   } else {
     els.selectedImpact.textContent = `~${formatSizeText(m.selectedStorageMb)} storage, ~${formatSizeText(m.selectedRamMb)} RAM`;
     els.btnPreviewLabel.textContent = "Preview";
+  }
+
+  let qRec = 0;
+  let qAdv = 0;
+  let qExp = 0;
+  const visibleMap = new Map(session.getVisibleItems({ ignoreBrand: true }).map((i) => [i.id, i]));
+  for (const id of session.selectedIds) {
+    const item = visibleMap.get(id);
+    if (!item || item.safety === "recommended") qRec++;
+    else if (item.safety === "expert") qExp++;
+    else qAdv++;
+  }
+  const denom = session.activeTab === "restorable" ? m.restorableCount : session.activeTab === "all" ? m.totalInstalledCount : m.detectedCount;
+  const covPct = denom > 0 ? Math.min(100, Math.round((m.selectedCount / denom) * 100)) : 0;
+  if (els.queueCoveragePct) {
+    els.queueCoveragePct.textContent =
+      session.activeTab === "restorable" ? `${covPct}% of restorable` : `${covPct}% of detected`;
+  }
+  if (els.queueCoverageBar) els.queueCoverageBar.style.width = `${covPct}%`;
+  if (els.queueRecCount) els.queueRecCount.textContent = qRec;
+  if (els.queueAdvCount) els.queueAdvCount.textContent = qAdv;
+  if (els.queueExpCount) els.queueExpCount.textContent = qExp;
+  if (els.queueScopeNote) {
+    els.queueScopeNote.textContent =
+      session.activeTab === "restorable"
+        ? "Action: cmd package install-existing"
+        : "Scope: User 0 (non-root, reversible)";
   }
   syncSelectAllCheckbox();
 }
@@ -677,8 +714,107 @@ async function downloadSelectedApks() {
   }
 }
 
+function initAmbientBackground() {
+  const canvas = els.bgCanvas;
+  if (!canvas || prefersReducedMotion()) return;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  let width = 0;
+  let height = 0;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  const resize = () => {
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = Math.floor(width * dpr);
+    canvas.height = Math.floor(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+  resize();
+  window.addEventListener("resize", resize);
+
+  const particles = Array.from({ length: 18 }, (_, i) => ({
+    x: ((i * 97) % 100) / 100,
+    y: ((i * 53) % 100) / 100,
+    vx: ((i % 2 === 0 ? 1 : -1) * (0.00012 + (i % 5) * 0.00003)),
+    vy: ((i % 3 === 0 ? 1 : -1) * (0.0001 + (i % 4) * 0.00003)),
+    r: 1.4 + (i % 3) * 0.7,
+  }));
+
+  let t = 0;
+  const frame = () => {
+    t += 0.004;
+    const isDark = document.documentElement.classList.contains("dark");
+    ctx.clearRect(0, 0, width, height);
+
+    const blobs = [
+      {
+        x: width * (0.18 + 0.06 * Math.sin(t * 0.8)),
+        y: height * (0.22 + 0.05 * Math.cos(t * 0.7)),
+        r: Math.max(width, height) * 0.36,
+        color: isDark ? "rgba(249, 91, 36, 0.075)" : "rgba(249, 91, 36, 0.055)",
+      },
+      {
+        x: width * (0.82 + 0.05 * Math.cos(t * 0.6)),
+        y: height * (0.28 + 0.06 * Math.sin(t * 0.9)),
+        r: Math.max(width, height) * 0.32,
+        color: isDark ? "rgba(56, 189, 248, 0.055)" : "rgba(251, 146, 60, 0.045)",
+      },
+      {
+        x: width * (0.5 + 0.07 * Math.sin(t * 0.5)),
+        y: height * (0.82 + 0.04 * Math.cos(t * 0.6)),
+        r: Math.max(width, height) * 0.34,
+        color: isDark ? "rgba(161, 161, 170, 0.045)" : "rgba(148, 163, 184, 0.065)",
+      },
+    ];
+
+    for (const b of blobs) {
+      const grad = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
+      grad.addColorStop(0, b.color);
+      grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    const dotColor = isDark ? "rgba(255, 255, 255, 0.14)" : "rgba(24, 24, 27, 0.09)";
+    const lineColor = isDark ? "rgba(255, 255, 255, 0.045)" : "rgba(24, 24, 27, 0.035)";
+
+    for (const p of particles) {
+      p.x = (p.x + p.vx + 1) % 1;
+      p.y = (p.y + p.vy + 1) % 1;
+      ctx.fillStyle = dotColor;
+      ctx.beginPath();
+      ctx.arc(p.x * width, p.y * height, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.strokeStyle = lineColor;
+    ctx.lineWidth = 1;
+    const maxDist = 150;
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i + 1; j < particles.length; j++) {
+        const dx = (particles[i].x - particles[j].x) * width;
+        const dy = (particles[i].y - particles[j].y) * height;
+        if (dx * dx + dy * dy < maxDist * maxDist) {
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x * width, particles[i].y * height);
+          ctx.lineTo(particles[j].x * width, particles[j].y * height);
+          ctx.stroke();
+        }
+      }
+    }
+
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
+
 // === Event Listeners ===
 initTheme();
+initAmbientBackground();
 updatePublisherFilter();
 updateMetrics();
 renderDeviceInfo();
@@ -854,8 +990,35 @@ function clearLocalAdbKeys() {
 els.btnPrivacy.addEventListener("click", () => openPolicyModal("privacy"));
 els.btnSecurityPolicy.addEventListener("click", () => openPolicyModal("security"));
 els.btnLicenses.addEventListener("click", () => openPolicyModal("licenses"));
-els.btnFooterGuide.addEventListener("click", () => els.guideModal.classList.remove("hidden"));
-els.btnFooterClearKeys.addEventListener("click", clearLocalAdbKeys);
+els.btnFooterGuide?.addEventListener("click", () => els.guideModal.classList.remove("hidden"));
+els.btnFooterClearKeys?.addEventListener("click", clearLocalAdbKeys);
+els.btnFooterDemo?.addEventListener("click", () => {
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  connectClient(new DemoAdbClient(appendLog));
+});
+els.btnFooterDevice?.addEventListener("click", () => {
+  if (els.deviceInfoCard.classList.contains("hidden")) {
+    els.btnToggleDevice.click();
+  } else {
+    els.deviceInfoCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+});
+els.btnFooterConsole?.addEventListener("click", () => {
+  if (els.consoleCard.classList.contains("hidden")) {
+    els.btnToggleConsole.click();
+  } else {
+    els.consoleCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+});
+document.querySelectorAll("[data-footer-tab]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const targetTab = document.querySelector(`.nav-pill[data-tab="${btn.dataset.footerTab}"]`);
+    if (targetTab) {
+      targetTab.click();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  });
+});
 els.btnClosePrivacy.addEventListener("click", () => els.privacyModal.classList.add("hidden"));
 els.btnOkPrivacy.addEventListener("click", () => els.privacyModal.classList.add("hidden"));
 els.btnClearLocalData.addEventListener("click", clearLocalAdbKeys);
